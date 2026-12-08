@@ -64,20 +64,53 @@
 
 .featured {
   margin: 0 20px;
+  animation: fade-up 450ms var(--ease) both;
+}
+
+.grid {
+  animation: fade-up 450ms var(--ease) both;
 }
 
 .featuredImage {
   position: relative;
-  height: 240px;
-  border-radius: 20px;
-  background: var(--blush);
+  height: 260px;
+  border-radius: 22px;
+  background: linear-gradient(160deg, var(--blush) 30%, var(--blush-deep));
   display: flex;
   align-items: center;
   justify-content: center;
 }
 
+.arrow {
+  position: absolute;
+  right: 14px;
+  bottom: 14px;
+  width: 38px;
+  height: 38px;
+  border-radius: 19px;
+  background: var(--paper);
+  color: var(--wine);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: var(--shadow-card);
+  transition:
+    background-color 200ms,
+    color 200ms,
+    transform 200ms var(--ease);
+}
+
+@media (hover: hover) {
+  .featured:hover .arrow {
+    background: var(--pink);
+    color: var(--on-pink);
+    transform: rotate(45deg);
+  }
+}
+
 .newPill {
   position: absolute;
+  z-index: 1;
   left: 14px;
   top: 14px;
   background: var(--wine);
@@ -115,9 +148,9 @@
 
 .gridImage {
   position: relative;
-  height: 180px;
-  border-radius: 16px;
-  background: var(--blush);
+  height: 190px;
+  border-radius: 18px;
+  background: linear-gradient(160deg, var(--blush) 30%, var(--blush-deep));
   display: flex;
   align-items: center;
   justify-content: center;
@@ -140,5 +173,19 @@
 .gridList {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 14px;
+  gap: 18px 14px;
+}
+
+/* Cards rise in one after another. */
+.gridList > :nth-child(2) {
+  animation-delay: 60ms;
+}
+.gridList > :nth-child(3) {
+  animation-delay: 120ms;
+}
+.gridList > :nth-child(4) {
+  animation-delay: 180ms;
+}
+.gridList > :nth-child(n + 5) {
+  animation-delay: 240ms;
 }

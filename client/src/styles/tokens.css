@@ -6,7 +6,9 @@
   --wine-hover: #561733; /* primary button hover */
   --paper: #fff6f9; /* page background */
   --blush: #ffdce8; /* image backgrounds, summary strips */
+  --blush-deep: #ffc6da; /* lower end of image gradients */
   --blush-highlight: #ffeaf1; /* skeleton shimmer */
+  --glow: rgb(255 255 255 / 0.35); /* soft light behind product photos */
   --rule: #f0c9d7; /* borders, dividers, input borders */
   --muted: #8a5269; /* secondary text */
   --white: #ffffff; /* raised surfaces: inputs, chips, bottom bars */
@@ -37,7 +39,9 @@
   --wine-hover: #ffffff;
   --paper: #160910;
   --blush: #2a1019;
+  --blush-deep: #3a1424;
   --blush-highlight: #3a1826;
+  --glow: rgb(255 79 147 / 0.1);
   --rule: #45202f;
   --muted: #c497aa;
   --white: #200d16;

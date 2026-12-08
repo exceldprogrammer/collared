@@ -83,8 +83,9 @@
   flex: none;
   width: 88px;
   height: 104px;
-  border-radius: 12px;
-  background: var(--blush);
+  overflow: hidden;
+  border-radius: 14px;
+  background: linear-gradient(160deg, var(--blush) 30%, var(--blush-deep));
   display: flex;
   align-items: center;
   justify-content: center;
@@ -158,8 +159,10 @@
 }
 
 .summary {
-  margin-top: auto;
-  padding: 20px 20px 18px;
+  margin: auto 20px 16px;
+  padding: 16px 18px;
+  border-radius: 16px;
+  background: var(--blush);
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -184,9 +187,11 @@
   position: sticky;
   bottom: 0;
   z-index: 1;
-  background: var(--pink);
+  background:
+    radial-gradient(80% 120% at 100% 0%, rgb(255 255 255 / 0.25), transparent 60%), var(--pink);
   color: var(--on-pink);
-  padding: 14px 20px 16px;
+  border-radius: 22px 22px 0 0;
+  padding: 16px 20px 18px;
   display: flex;
   align-items: center;
   gap: 16px;

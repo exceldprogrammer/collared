@@ -10,7 +10,10 @@ export function AdminLayout({ children }) {
   return (
     <Page>
       <header className={styles.bar}>
-        <span className={styles.brand}>Collared admin</span>
+        <span className={styles.brand}>
+          <img src="/logo-mark.png" alt="" width="32" height="32" className={styles.brandBadge} />
+          Collared admin
+        </span>
         <nav className={styles.nav} aria-label="Admin">
           <NavLink to="/admin/orders">Orders</NavLink>
           <NavLink to="/admin" end>

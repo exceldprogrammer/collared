@@ -6,9 +6,13 @@
 
 .imageArea {
   position: relative;
-  height: 400px;
+  height: 420px;
   flex: none;
-  background: var(--blush);
+  overflow: hidden;
+  border-radius: 0 0 28px 28px;
+  background:
+    radial-gradient(70% 60% at 50% 45%, var(--glow), transparent 70%),
+    linear-gradient(170deg, var(--blush) 30%, var(--blush-deep));
   display: flex;
   align-items: center;
   justify-content: center;
@@ -122,12 +126,15 @@
 }
 
 .delivery {
-  padding: 18px 20px 0;
-  margin-bottom: 24px;
+  margin: 20px 20px 24px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--blush);
   display: flex;
   align-items: center;
   gap: 10px;
   font-size: 14px;
+  font-weight: 600;
 }
 
 .barInfo {

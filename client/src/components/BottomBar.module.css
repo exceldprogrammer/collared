@@ -4,7 +4,9 @@
   z-index: 1;
   margin-top: auto;
   padding: 12px 20px 16px;
-  background: var(--white);
+  background: color-mix(in srgb, var(--white) 82%, transparent);
+  -webkit-backdrop-filter: blur(14px) saturate(1.4);
+  backdrop-filter: blur(14px) saturate(1.4);
   border-top: 1px solid var(--rule);
   display: flex;
   align-items: center;

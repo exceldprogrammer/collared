@@ -1,9 +1,28 @@
 .hero {
-  background: var(--pink);
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  background:
+    radial-gradient(90% 70% at 100% 0%, rgb(255 255 255 / 0.28), transparent 60%),
+    radial-gradient(70% 60% at 0% 100%, rgb(61 15 36 / 0.12), transparent 70%), var(--pink);
   color: var(--on-pink);
-  padding: 12px 20px 28px;
+  border-radius: 0 0 28px 28px;
+  padding: 12px 20px 30px;
   display: flex;
   flex-direction: column;
+}
+
+.heroArt {
+  position: absolute;
+  z-index: -1;
+  right: -46px;
+  bottom: -30px;
+  width: 230px;
+  height: 230px;
+  color: var(--on-pink);
+  opacity: 0.1;
+  transform: rotate(-12deg);
+  pointer-events: none;
 }
 
 .topRow {
@@ -19,7 +38,30 @@
   gap: 8px;
 }
 
+.brandRow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+/* The logo emblem in a black coin, ringed so it sits cleanly on the pink. */
+.brandBadge {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: #000;
+  box-shadow:
+    0 0 0 2px rgb(255 255 255 / 0.55),
+    0 6px 16px -6px rgb(61 15 36 / 0.6);
+}
+
 .place {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   font-size: 14px;
   font-weight: 600;
 }
@@ -34,6 +76,28 @@
   letter-spacing: -1px;
   text-transform: uppercase;
   animation: fade-up 500ms var(--ease) both;
+}
+
+.tagline {
+  margin: 12px 0 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+  animation: fade-up 500ms 40ms var(--ease) both;
+}
+
+/* Thin rule before the tagline, echoing the line under the logo's wordmark. */
+.tagline::before {
+  content: '';
+  width: 28px;
+  height: 2px;
+  border-radius: 1px;
+  background: currentColor;
+  opacity: 0.6;
 }
 
 .intro {
@@ -56,13 +120,14 @@
 .perk {
   padding: 6px 12px;
   border-radius: 999px;
-  border: 1.5px solid rgb(61 15 36 / 0.25);
+  border: 1.5px solid rgb(61 15 36 / 0.2);
+  background: rgb(255 255 255 / 0.18);
   font-size: 13px;
   font-weight: 600;
 }
 
 .sectionHead {
-  padding: 28px 20px 14px;
+  padding: 30px 20px 16px;
   display: flex;
   align-items: baseline;
   justify-content: space-between;
@@ -91,8 +156,10 @@
 }
 
 .how {
-  margin-top: 36px;
-  background: var(--panel);
+  margin: 40px 12px 0;
+  border-radius: 24px;
+  background:
+    radial-gradient(80% 60% at 100% 0%, rgb(255 79 147 / 0.18), transparent 60%), var(--panel);
   color: var(--on-panel);
   padding: 32px 20px;
   display: flex;
@@ -114,8 +181,19 @@
 }
 
 .step {
+  position: relative;
   display: flex;
   gap: 14px;
+}
+
+/* Dotted line joining the step numbers. */
+.step:not(:last-child)::before {
+  content: '';
+  position: absolute;
+  left: 15px;
+  top: 38px;
+  bottom: -14px;
+  border-left: 2px dashed rgb(255 79 147 / 0.4);
 }
 
 .stepNumber {
@@ -130,6 +208,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
+  box-shadow: 0 0 0 4px rgb(255 79 147 / 0.18);
 }
 
 .stepTitle {
@@ -142,6 +221,23 @@
   font-size: 14px;
   line-height: 20px;
   color: var(--on-panel-muted);
+}
+
+/* Full logo on its own black card: the logo artwork has a pure black background. */
+.brandCard {
+  margin: 28px 12px 0;
+  padding: 8px 0;
+  border-radius: 24px;
+  background: #000;
+  display: flex;
+  justify-content: center;
+  box-shadow: 0 0 0 1px rgb(255 79 147 / 0.25);
+}
+
+.brandLogo {
+  display: block;
+  width: 200px;
+  height: 200px;
 }
 
 .footer {

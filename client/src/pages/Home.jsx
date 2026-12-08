@@ -11,7 +11,7 @@ import {
   GridCard,
   GridCardSkeleton,
 } from '../components/ProductCard.jsx';
-import { ChatIcon } from '../components/Icons.jsx';
+import { ChatIcon, CollarMark } from '../components/Icons.jsx';
 import { Status } from '../components/Status.jsx';
 import { useDocumentTitle } from '../lib/useDocumentTitle.js';
 import cards from '../components/ProductCard.module.css';
@@ -33,14 +33,25 @@ export default function Home() {
   return (
     <Page>
       <header className={styles.hero}>
+        <CollarMark className={styles.heroArt} />
         <div className={styles.topRow}>
-          <span className={styles.place}>Covenant University, Ota</span>
+          <div className={styles.brandRow}>
+            <img
+              src="/logo-mark.png"
+              alt="Collared"
+              width="44"
+              height="44"
+              className={styles.brandBadge}
+            />
+            <span className={styles.place}>Covenant University, Ota</span>
+          </div>
           <div className={styles.topActions}>
             <ThemeToggle onPink />
             <CartButton badge="paper" />
           </div>
         </div>
         <h1 className={styles.title}>Collared</h1>
+        <p className={styles.tagline}>Wear confidence</p>
         <p className={styles.intro}>
           Shirts made for Covenant students. Order here and we bring it to your hostel room for
           ₦500.
@@ -102,6 +113,17 @@ export default function Home() {
           ))}
         </ol>
       </section>
+
+      <div className={styles.brandCard}>
+        <img
+          src="/logo.jpg"
+          alt="Collared, wear confidence"
+          width="200"
+          height="200"
+          loading="lazy"
+          className={styles.brandLogo}
+        />
+      </div>
 
       <footer className={styles.footer}>
         <div className={styles.footerQuestion}>Not sure about your size?</div>
