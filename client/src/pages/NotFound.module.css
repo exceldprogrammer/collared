@@ -1,0 +1,39 @@
+.content {
+  padding: 72px 20px 32px;
+  display: flex;
+  flex-direction: column;
+}
+
+.code {
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: 96px;
+  line-height: 0.9;
+  color: var(--pink);
+}
+
+.title {
+  margin: 12px 0 0;
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: 40px;
+  line-height: 42px;
+}
+
+.text {
+  margin: 12px 0 0;
+  font-size: 15px;
+  line-height: 22px;
+  color: var(--muted);
+}
+
+.button {
+  margin-top: 28px;
+}
+
+.home {
+  margin-top: 16px;
+  align-self: center;
+  font-size: 15px;
+  font-weight: 600;
+}

@@ -1,0 +1,53 @@
+.button {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1.5px solid var(--rule);
+  border-radius: 22px;
+  background: var(--white);
+  color: var(--wine);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition:
+    background-color 150ms,
+    border-color 150ms,
+    transform 120ms var(--ease);
+}
+
+.button:hover {
+  background: var(--blush);
+}
+
+.button:active {
+  transform: scale(0.94);
+}
+
+/* On the pink hero: translucent, always-dark icon. */
+.onPink {
+  border-color: rgb(61 15 36 / 0.25);
+  background: rgb(255 255 255 / 0.22);
+  color: var(--on-pink);
+}
+
+.onPink:hover {
+  background: rgb(255 255 255 / 0.4);
+}
+
+.icon {
+  display: flex;
+  animation: spin-in 300ms var(--ease) both;
+}
+
+@keyframes spin-in {
+  from {
+    opacity: 0;
+    transform: rotate(-90deg) scale(0.6);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}

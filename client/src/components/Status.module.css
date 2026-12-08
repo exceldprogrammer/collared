@@ -1,0 +1,7 @@
+.status {
+  margin: 0;
+  padding: 24px 20px;
+  font-size: 15px;
+  line-height: 22px;
+  color: var(--muted);
+}

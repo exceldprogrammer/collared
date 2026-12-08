@@ -1,0 +1,194 @@
+.hero {
+  background: var(--pink);
+  color: var(--on-pink);
+  padding: 12px 20px 28px;
+  display: flex;
+  flex-direction: column;
+}
+
+.topRow {
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.topActions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.place {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.title {
+  margin: 22px 0 0;
+  font-family: var(--font-display);
+  font-weight: 900;
+  /* One word on one line: scales down on narrow phones instead of overflowing. */
+  font-size: clamp(60px, 23vw, 108px);
+  line-height: 0.84;
+  letter-spacing: -1px;
+  text-transform: uppercase;
+  animation: fade-up 500ms var(--ease) both;
+}
+
+.intro {
+  margin: 18px 0 0;
+  max-width: 310px;
+  font-size: 16px;
+  line-height: 23px;
+  font-weight: 500;
+  animation: fade-up 500ms 80ms var(--ease) both;
+}
+
+.perks {
+  margin-top: 18px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  animation: fade-up 500ms 160ms var(--ease) both;
+}
+
+.perk {
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1.5px solid rgb(61 15 36 / 0.25);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.sectionHead {
+  padding: 28px 20px 14px;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 30px;
+  line-height: 32px;
+}
+
+.seeAll {
+  font-size: 15px;
+  font-weight: 600;
+  text-underline-offset: 3px;
+}
+
+.grid {
+  margin: 24px 20px 0;
+}
+
+.seeAllButton {
+  margin: 24px 20px 0;
+}
+
+.how {
+  margin-top: 36px;
+  background: var(--panel);
+  color: var(--on-panel);
+  padding: 32px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.howTitle {
+  color: var(--pink);
+}
+
+.steps {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.step {
+  display: flex;
+  gap: 14px;
+}
+
+.stepNumber {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border-radius: 16px;
+  background: var(--pink);
+  color: var(--on-pink);
+  font-weight: 700;
+  font-size: 15px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.stepTitle {
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 22px;
+}
+
+.stepText {
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--on-panel-muted);
+}
+
+.footer {
+  margin-top: auto;
+  padding: 28px 20px 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.footerQuestion {
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.whatsapp {
+  height: 48px;
+  border-radius: 14px;
+  background: var(--blush);
+  text-decoration: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  font-size: 15px;
+  font-weight: 600;
+  transition: background-color 150ms;
+}
+
+.whatsapp:hover {
+  background: var(--rule);
+  color: var(--wine);
+}
+
+.footerBottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.copyright {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.footerLink {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+}

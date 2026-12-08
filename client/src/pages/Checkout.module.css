@@ -1,0 +1,137 @@
+.top {
+  padding: 12px 12px 0;
+}
+
+.title {
+  margin: 4px 20px 0;
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: 44px;
+  line-height: 44px;
+}
+
+.form {
+  margin: 0;
+  padding: 20px 20px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.details {
+  gap: 14px;
+}
+
+.legend {
+  padding: 0;
+  margin-bottom: 12px;
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.input,
+.select {
+  height: 50px;
+  box-sizing: border-box;
+  border: 1.5px solid var(--rule);
+  border-radius: 12px;
+  font-size: 16px;
+  font-weight: 400;
+  background: var(--white);
+  color: var(--wine);
+}
+
+.input {
+  padding: 0 14px;
+}
+
+.select {
+  padding: 0 10px;
+}
+
+.room .input {
+  width: 100%;
+}
+
+.invalid {
+  border: 1.5px solid var(--wine);
+}
+
+.helper {
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--muted);
+}
+
+.error {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--wine);
+}
+
+.deliveryRow {
+  display: flex;
+  gap: 12px;
+}
+
+.hostel {
+  flex: 1.6;
+  min-width: 0;
+}
+
+.room {
+  flex: 1;
+  min-width: 0;
+}
+
+.summary {
+  margin: 24px 20px 0;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: var(--blush);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 15px;
+}
+
+.summaryTotal {
+  font-weight: 700;
+}
+
+.privacy {
+  margin: 12px 20px 24px;
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--muted);
+}
+
+.formError {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--wine);
+}
+
+.secured {
+  text-align: center;
+  font-size: 13px;
+  color: var(--muted);
+}

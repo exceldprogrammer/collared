@@ -1,0 +1,98 @@
+/* No global box-sizing reset: the designs use the browser default (content-box),
+   and set border-box only where they say so. */
+
+html,
+body {
+  margin: 0;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+  background: var(--paper);
+  color: var(--wine);
+  font-family: var(--font-body);
+  transition:
+    background-color 200ms,
+    color 200ms;
+}
+
+/* Base rules from the reference designs. */
+button,
+input,
+select {
+  font-family: inherit;
+}
+
+a {
+  color: var(--wine);
+}
+
+a:hover {
+  color: var(--muted);
+}
+
+/* Visible keyboard focus on every interactive element. */
+:focus-visible {
+  outline: 2px solid var(--wine);
+  outline-offset: 2px;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Wide screens: the shop stays a phone-width column, framed on a soft backdrop. */
+@media (min-width: 520px) {
+  html,
+  body {
+    background: var(--backdrop);
+  }
+}
+
+/* Loading placeholder shimmer. Doubled class so it wins over module backgrounds,
+   which load after this file. */
+.skeleton.skeleton {
+  background: linear-gradient(
+    90deg,
+    var(--blush) 25%,
+    var(--blush-highlight) 50%,
+    var(--blush) 75%
+  );
+  background-size: 200% 100%;
+  animation: skeleton-shimmer 1.2s ease-in-out infinite;
+}
+
+@keyframes skeleton-shimmer {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: -100% 0;
+  }
+}
+
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}

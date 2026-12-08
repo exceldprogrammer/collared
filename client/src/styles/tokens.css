@@ -1,0 +1,52 @@
+:root {
+  color-scheme: light;
+
+  --pink: #ff4f93; /* hero, total bar, step numbers, badges */
+  --wine: #3d0f24; /* text, primary buttons, selected states */
+  --wine-hover: #561733; /* primary button hover */
+  --paper: #fff6f9; /* page background */
+  --blush: #ffdce8; /* image backgrounds, summary strips */
+  --blush-highlight: #ffeaf1; /* skeleton shimmer */
+  --rule: #f0c9d7; /* borders, dividers, input borders */
+  --muted: #8a5269; /* secondary text */
+  --white: #ffffff; /* raised surfaces: inputs, chips, bottom bars */
+  --backdrop: #f7e4ec; /* behind the page column on wide screens */
+
+  /* Dark panels (the "how delivery works" block, admin bar). */
+  --panel: #3d0f24;
+  --on-panel: #fff6f9;
+  --on-panel-muted: #f3c9d9;
+
+  /* Text and controls on pink: always dark, in both themes. */
+  --on-pink: #3d0f24;
+  --on-pink-inverse: #fff6f9;
+
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --shadow-color: 61 15 36;
+  --shadow-card: 0 10px 30px -14px rgb(var(--shadow-color) / 0.35);
+
+  --font-display: 'Big Shoulders', sans-serif; /* weights 800, 900 */
+  --font-body: 'Familjen Grotesk', sans-serif; /* weights 400, 500, 600, 700 */
+}
+
+/* Dark theme: set on <html data-theme="dark"> by public/theme-init.js and ThemeToggle. */
+:root[data-theme='dark'] {
+  color-scheme: dark;
+
+  --wine: #ffe6ef;
+  --wine-hover: #ffffff;
+  --paper: #160910;
+  --blush: #2a1019;
+  --blush-highlight: #3a1826;
+  --rule: #45202f;
+  --muted: #c497aa;
+  --white: #200d16;
+  --backdrop: #0c0408;
+
+  --panel: #2e1220;
+  --on-panel: #ffe6ef;
+  --on-panel-muted: #d9a9bd;
+
+  --shadow-color: 0 0 0;
+  --shadow-card: 0 10px 30px -14px rgb(var(--shadow-color) / 0.8);
+}

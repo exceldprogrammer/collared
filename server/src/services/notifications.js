@@ -1,0 +1,110 @@
+// Order emails. These must NEVER block or break the payment flow: callers fire
+// them without awaiting, and every failure is caught and logged here.
+import { getOrderForEmail } from '../repos/orderEmails.js';
+
+const naira = (kobo) =>
+  `₦${(kobo / 100).toLocaleString('en-NG', { minimumFractionDigits: kobo % 100 ? 2 : 0 })}`;
+
+// Customer-typed values (name, hostel, room) are escaped before going into HTML.
+const esc = (s) =>
+  String(s).replace(
+    /[&<>"']/g,
+    (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c],
+  );
+
+function itemLines(order) {
+  return order.items.map(
+    (i) => `${i.name}, size ${i.size} × ${i.quantity}: ${naira(i.unitPriceKobo * i.quantity)}`,
+  );
+}
+
+function htmlPage(title, paragraphs, lines) {
+  return `<!doctype html><html><body style="margin:0;padding:24px;background:#FFF6F9;color:#3D0F24;font-family:Arial,sans-serif">
+<h1 style="margin:0 0 12px;font-size:26px">${esc(title)}</h1>
+${paragraphs.map((p) => `<p style="margin:0 0 12px;font-size:15px;line-height:22px">${esc(p)}</p>`).join('\n')}
+<div style="padding:14px 16px;border-radius:14px;background:#FFDCE8;font-size:15px;line-height:24px">
+${lines.map((l) => esc(l)).join('<br>')}
+</div>
+</body></html>`;
+}
+
+export function customerEmail(order) {
+  const lines = [
+    `Order number: ${order.reference}`,
+    ...itemLines(order),
+    `Delivery to your hostel room: ${naira(order.deliveryKobo)}`,
+    `Total paid: ${naira(order.totalKobo)}`,
+    `Deliver to: ${order.hostel}, room ${order.room}`,
+  ];
+  const intro = [`Hi ${order.name}, thank you for your order.`];
+  const outro = `We'll call you on ${order.phone} when we arrive.`;
+  return {
+    to: order.email,
+    subject: `Your Collared order ${order.reference}`,
+    text: [...intro, '', ...lines, '', outro].join('\n'),
+    html: htmlPage('Order confirmed', [...intro, outro], lines),
+  };
+}
+
+export function ownerEmail(order, to) {
+  const lines = [
+    `Order: ${order.reference}`,
+    `Customer: ${order.name}`,
+    `Phone: ${order.phone}`,
+    `Deliver to: ${order.hostel}, room ${order.room}`,
+    ...itemLines(order),
+    `Total paid: ${naira(order.totalKobo)}`,
+  ];
+  return {
+    to,
+    subject: `New paid order ${order.reference}: ${order.hostel}, room ${order.room}`,
+    text: lines.join('\n'),
+    html: htmlPage('New paid order', ['Deliver this order:'], lines),
+  };
+}
+
+export function createNotifier({ pool, mailer, ownerAddress, log }) {
+  async function safeSend(label, msg) {
+    try {
+      await mailer.send(msg);
+      log.info(`Sent ${label} email`);
+    } catch (err) {
+      log.error(`Could not send ${label} email:`, err.message);
+    }
+  }
+
+  return {
+    /** Fire-and-forget: returns a promise for tests, but nothing awaits it in the payment path. */
+    async orderPaid(reference) {
+      try {
+        const order = await getOrderForEmail(pool, reference);
+        if (!order) return;
+        await Promise.all([
+          safeSend(`receipt for ${reference}`, customerEmail(order)),
+          safeSend(`owner notice for ${reference}`, ownerEmail(order, ownerAddress)),
+        ]);
+      } catch (err) {
+        log.error(`Order emails for ${reference} failed:`, err.message);
+      }
+    },
+
+    /** Alerts the owner to a paid order that needs a manual refund or restock. */
+    async needsAttention(reference, reason) {
+      await safeSend(`attention notice for ${reference}`, {
+        to: ownerAddress,
+        subject: `ACTION NEEDED: order ${reference}`,
+        text: `Order ${reference} needs your attention.\n\n${reason}\n\nCheck it in the admin page and Paystack dashboard.`,
+        html: htmlPage(
+          'Action needed',
+          [`Order ${reference} needs your attention.`, reason],
+          ['Check it in the admin page and Paystack dashboard.'],
+        ),
+      });
+    },
+  };
+}
+
+export const noopNotifier = Object.freeze({
+  async orderPaid() {},
+  async needsAttention() {},
+});

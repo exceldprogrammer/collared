@@ -1,0 +1,7 @@
+node_modules
+dist
+coverage
+package-lock.json
+design
+PROMPT.md
+client/src/styles/tokens.css

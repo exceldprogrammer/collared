@@ -1,0 +1,18 @@
+.bar {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  margin-top: auto;
+  padding: 12px 20px 16px;
+  background: var(--white);
+  border-top: 1px solid var(--rule);
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.column {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+}

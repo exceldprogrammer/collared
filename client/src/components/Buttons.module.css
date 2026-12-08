@@ -1,0 +1,68 @@
+/* Primary (wine) and outline buttons, values from the designs. */
+.primary {
+  height: 52px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--wine);
+  color: var(--paper);
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    transform 120ms var(--ease),
+    background-color 150ms,
+    opacity 150ms;
+}
+
+.primary:not(:disabled):hover {
+  background: var(--wine-hover);
+}
+
+.primary:not(:disabled):active,
+.outline:active {
+  transform: scale(0.98);
+}
+
+.primary:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.outline {
+  height: 52px;
+  box-sizing: border-box;
+  border: 1.5px solid var(--wine);
+  border-radius: 14px;
+  background: transparent;
+  color: var(--wine);
+  font-size: 16px;
+  font-weight: 600;
+  text-decoration: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition:
+    transform 120ms var(--ease),
+    background-color 150ms,
+    color 150ms;
+}
+
+.outline:hover {
+  background: var(--wine);
+  color: var(--paper);
+}
+
+/* A <button> that looks like the design's text links. */
+.textLink {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--wine);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.textLink:hover {
+  color: var(--muted);
+}

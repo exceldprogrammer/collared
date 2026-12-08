@@ -1,0 +1,21 @@
+.page {
+  width: 100%;
+  max-width: 480px;
+  min-height: 100vh;
+  min-height: 100dvh;
+  margin: 0 auto;
+  box-sizing: border-box;
+  background: var(--paper);
+  color: var(--wine);
+  font-family: var(--font-body);
+  display: flex;
+  flex-direction: column;
+}
+
+@media (min-width: 520px) {
+  .page {
+    box-shadow:
+      0 0 0 1px var(--rule),
+      0 30px 80px -40px rgb(var(--shadow-color) / 0.45);
+  }
+}

@@ -1,0 +1,204 @@
+.plainTop {
+  padding: 12px 12px 0;
+  display: flex;
+  justify-content: space-between;
+}
+
+.imageArea {
+  position: relative;
+  height: 400px;
+  flex: none;
+  background: var(--blush);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  touch-action: pan-y; /* let the page scroll vertically; we handle horizontal swipes */
+  user-select: none;
+}
+
+.overlay {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  right: 12px;
+  display: flex;
+  justify-content: space-between;
+}
+
+.counter {
+  position: absolute;
+  right: 14px;
+  bottom: 14px;
+  background: var(--wine);
+  color: var(--paper);
+  font-size: 13px;
+  font-weight: 600;
+  padding: 6px 12px;
+  border-radius: 999px;
+}
+
+.thumbs {
+  display: flex;
+  gap: 10px;
+  padding: 12px 20px 0;
+  overflow-x: auto;
+}
+
+.thumb {
+  position: relative;
+  transition: border-color 150ms;
+  flex: none;
+  width: 64px;
+  height: 64px;
+  border-radius: 12px;
+  border: 2px solid transparent;
+  background: var(--blush);
+  padding: 0;
+  overflow: hidden;
+  cursor: pointer;
+}
+
+.thumbSelected {
+  border-color: var(--wine);
+}
+
+.info {
+  padding: 16px 20px 0;
+}
+
+.nameRow {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.name {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 36px;
+  line-height: 38px;
+}
+
+.price {
+  font-size: 20px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.description {
+  margin: 8px 0 0;
+  font-size: 15px;
+  line-height: 22px;
+  color: var(--muted);
+}
+
+.sizeSection {
+  padding: 20px 20px 0;
+}
+
+.sizeHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+
+.sizeLabel {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.guideLink {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.notice {
+  margin: 10px 0 0;
+  font-size: 13px;
+  color: var(--wine);
+}
+
+.delivery {
+  padding: 18px 20px 0;
+  margin-bottom: 24px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+}
+
+.barInfo {
+  display: flex;
+  flex-direction: column;
+}
+
+.barPrice {
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 24px;
+}
+
+.barSize {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.addButton {
+  flex: 1;
+}
+
+/* Confirmation that floats just above the bottom bar after adding to cart. */
+.toast {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: calc(100% + 10px);
+  padding: 10px 10px 10px 14px;
+  border-radius: 14px;
+  background: var(--wine);
+  color: var(--paper);
+  box-shadow: var(--shadow-card);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+  font-weight: 600;
+  animation: fade-up 220ms var(--ease) both;
+}
+
+.toastCheck {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  border-radius: 12px;
+  background: var(--pink);
+  color: var(--on-pink);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+}
+
+.toastText {
+  flex: 1;
+  min-width: 0;
+}
+
+.toastLink {
+  flex: none;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: var(--paper);
+  color: var(--wine);
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.toastLink:hover {
+  background: var(--blush);
+  color: var(--wine);
+}

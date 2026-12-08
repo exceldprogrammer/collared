@@ -1,0 +1,36 @@
+.row {
+  display: flex;
+  gap: 8px;
+}
+
+.chip {
+  flex: 1;
+  min-width: 0;
+  height: 48px;
+  border-radius: 12px;
+  border: 1.5px solid var(--rule);
+  background: var(--white);
+  color: var(--wine);
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background-color 120ms,
+    color 120ms,
+    border-color 120ms;
+}
+
+.selected {
+  border-color: var(--wine);
+  background: var(--wine);
+  color: var(--paper);
+}
+
+.soldOut {
+  border: 1.5px dashed var(--rule);
+  background: transparent;
+  color: var(--muted);
+  font-weight: 500;
+  text-decoration: line-through;
+  cursor: not-allowed;
+}

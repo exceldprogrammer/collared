@@ -1,0 +1,144 @@
+.featured,
+.grid {
+  display: block;
+  text-decoration: none;
+  color: var(--wine);
+}
+
+.featured:hover,
+.grid:hover {
+  color: var(--wine);
+}
+
+.featuredImage,
+.gridImage {
+  overflow: hidden;
+  transition:
+    transform 200ms var(--ease),
+    box-shadow 200ms var(--ease);
+}
+
+.featuredImage > :first-child,
+.gridImage > :first-child {
+  transition: transform 300ms var(--ease);
+}
+
+@media (hover: hover) {
+  .featured:hover .featuredImage,
+  .grid:hover .gridImage {
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-card);
+  }
+
+  .featured:hover .featuredImage > :first-child,
+  .grid:hover .gridImage > :first-child {
+    transform: scale(1.04);
+  }
+}
+
+.featured:active .featuredImage,
+.grid:active .gridImage {
+  transform: scale(0.98);
+}
+
+.featured:focus-visible,
+.grid:focus-visible {
+  outline-offset: 4px;
+  border-radius: 20px;
+}
+
+/* Loading placeholders, same footprint as the real cards. */
+.skeletonLine {
+  height: 14px;
+  margin-top: 10px;
+  border-radius: 7px;
+}
+
+.skeletonName {
+  width: 65%;
+}
+
+.skeletonPrice {
+  width: 35%;
+}
+
+.featured {
+  margin: 0 20px;
+}
+
+.featuredImage {
+  position: relative;
+  height: 240px;
+  border-radius: 20px;
+  background: var(--blush);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.newPill {
+  position: absolute;
+  left: 14px;
+  top: 14px;
+  background: var(--wine);
+  color: var(--paper);
+  font-size: 13px;
+  font-weight: 600;
+  padding: 6px 12px;
+  border-radius: 999px;
+}
+
+.featuredInfo {
+  padding-top: 12px;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.featuredName {
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.featuredPrice {
+  font-size: 17px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.featuredSizes {
+  margin-top: 2px;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.gridImage {
+  position: relative;
+  height: 180px;
+  border-radius: 16px;
+  background: var(--blush);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.gridName {
+  margin-top: 10px;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 20px;
+}
+
+.gridPrice {
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 20px;
+}
+
+/* Two-column grid used on Home and /shirts. */
+.gridList {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}

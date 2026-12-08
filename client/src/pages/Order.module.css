@@ -1,0 +1,82 @@
+.content {
+  padding: 56px 20px 32px;
+  display: flex;
+  flex-direction: column;
+}
+
+.title {
+  margin: 4px 0 0;
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: 44px;
+  line-height: 44px;
+}
+
+.text {
+  margin: 12px 0 0;
+  font-size: 15px;
+  line-height: 22px;
+  color: var(--muted);
+}
+
+.strip {
+  margin-top: 24px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: var(--blush);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 15px;
+}
+
+.stripColumn {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 10px;
+}
+
+.row {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.row > span:last-child {
+  text-align: right;
+}
+
+.divider {
+  height: 1px;
+  background: var(--rule);
+}
+
+.bold {
+  font-weight: 700;
+}
+
+.callNote {
+  margin: 20px 0 0;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 22px;
+}
+
+.whatsapp {
+  margin-top: 24px;
+  height: 48px;
+  border-radius: 14px;
+  background: var(--blush);
+  text-decoration: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.homeButton {
+  margin-top: 24px;
+}

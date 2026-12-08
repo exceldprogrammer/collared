@@ -1,0 +1,21 @@
+.top {
+  padding: 12px 12px 0;
+}
+
+.title {
+  margin: 4px 20px 0;
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: 44px;
+  line-height: 44px;
+}
+
+.body {
+  padding: 8px 20px 32px;
+  font-size: 15px;
+  line-height: 22px;
+}
+
+.body p {
+  margin: 12px 0 0;
+}

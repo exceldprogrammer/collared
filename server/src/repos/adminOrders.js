@@ -1,0 +1,80 @@
+// Admin order queries. Parameterised queries only.
+import { withTransaction } from '../db/pool.js';
+import { assertTransition, canTransition } from '../domain/orderStatus.js';
+
+export const PAGE_SIZE = 50;
+
+export async function listOrders(db, { status, page }) {
+  const { rows } = await db.query(
+    `SELECT id, reference, status, customer_name, hostel, room, total_kobo, created_at, paid_at,
+            count(*) OVER()::int AS total_count
+       FROM orders
+      WHERE ($1::text IS NULL OR status = $1)
+      ORDER BY created_at DESC, id DESC
+      LIMIT $2 OFFSET $3`,
+    [status ?? null, PAGE_SIZE, (page - 1) * PAGE_SIZE],
+  );
+  return {
+    total: rows[0]?.total_count ?? 0,
+    orders: rows.map((r) => ({
+      id: r.id,
+      reference: r.reference,
+      status: r.status,
+      customerName: r.customer_name,
+      hostel: r.hostel,
+      room: r.room,
+      totalKobo: r.total_kobo,
+      createdAt: r.created_at,
+      paidAt: r.paid_at,
+    })),
+  };
+}
+
+export async function getOrderForAdmin(db, id) {
+  const { rows } = await db.query(`SELECT * FROM orders WHERE id = $1`, [id]);
+  const o = rows[0];
+  if (!o) return null;
+  const items = await db.query(
+    `SELECT product_name, size, unit_price_kobo, quantity FROM order_items WHERE order_id = $1 ORDER BY id`,
+    [id],
+  );
+  return {
+    id: o.id,
+    reference: o.reference,
+    status: o.status,
+    customerName: o.customer_name,
+    phone: o.phone,
+    email: o.email,
+    hostel: o.hostel,
+    room: o.room,
+    subtotalKobo: o.subtotal_kobo,
+    deliveryKobo: o.delivery_kobo,
+    totalKobo: o.total_kobo,
+    paystackTransactionId: o.paystack_transaction_id,
+    createdAt: o.created_at,
+    paidAt: o.paid_at,
+    deliveredAt: o.delivered_at,
+    expiresAt: o.expires_at,
+    canMarkDelivered: canTransition(o.status, 'delivered'),
+    items: items.rows.map((i) => ({
+      name: i.product_name,
+      size: i.size,
+      unitPriceKobo: i.unit_price_kobo,
+      quantity: i.quantity,
+    })),
+  };
+}
+
+/** paid -> delivered. Returns false if the order is missing or not in "paid". */
+export async function markDelivered(pool, id) {
+  return withTransaction(pool, async (client) => {
+    const { rows } = await client.query(`SELECT status FROM orders WHERE id = $1 FOR UPDATE`, [id]);
+    if (!rows[0] || !canTransition(rows[0].status, 'delivered')) return false;
+    assertTransition(rows[0].status, 'delivered');
+    await client.query(
+      `UPDATE orders SET status = 'delivered', delivered_at = now() WHERE id = $1 AND status = 'paid'`,
+      [id],
+    );
+    return true;
+  });
+}
