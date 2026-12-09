@@ -1,28 +1,12 @@
+/* Home, from design/home.html. Phones follow the design exactly; wider screens
+   keep the same flat parts and spread them out. */
+
 .hero {
-  position: relative;
-  overflow: hidden;
-  isolation: isolate;
-  background:
-    radial-gradient(90% 70% at 100% 0%, rgb(255 255 255 / 0.28), transparent 60%),
-    radial-gradient(70% 60% at 0% 100%, rgb(61 15 36 / 0.12), transparent 70%), var(--pink);
+  background: var(--pink);
   color: var(--on-pink);
-  border-radius: 0 0 28px 28px;
-  padding: 12px 20px 30px;
+  padding: 12px 20px 28px;
   display: flex;
   flex-direction: column;
-}
-
-.heroArt {
-  position: absolute;
-  z-index: -1;
-  right: -46px;
-  bottom: -30px;
-  width: 230px;
-  height: 230px;
-  color: var(--on-pink);
-  opacity: 0.1;
-  transform: rotate(-12deg);
-  pointer-events: none;
 }
 
 .topRow {
@@ -30,12 +14,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-}
-
-.topActions {
-  display: flex;
-  align-items: center;
-  gap: 8px;
+  gap: 12px;
 }
 
 .brandRow {
@@ -45,16 +24,13 @@
   min-width: 0;
 }
 
-/* The logo emblem in a black coin, ringed so it sits cleanly on the pink. */
+/* The logo emblem has a black background, so it sits in a plain black circle. */
 .brandBadge {
   flex: none;
-  width: 44px;
-  height: 44px;
+  width: 32px;
+  height: 32px;
   border-radius: 50%;
   background: #000;
-  box-shadow:
-    0 0 0 2px rgb(255 255 255 / 0.55),
-    0 6px 16px -6px rgb(61 15 36 / 0.6);
 }
 
 .place {
@@ -66,8 +42,19 @@
   font-weight: 600;
 }
 
+.topActions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Text links in the header appear from tablet width. */
+.nav {
+  display: none;
+}
+
 .title {
-  margin: 22px 0 0;
+  margin: 18px 0 0;
   font-family: var(--font-display);
   font-weight: 900;
   /* One word on one line: scales down on narrow phones instead of overflowing. */
@@ -75,29 +62,6 @@
   line-height: 0.84;
   letter-spacing: -1px;
   text-transform: uppercase;
-  animation: fade-up 500ms var(--ease) both;
-}
-
-.tagline {
-  margin: 12px 0 0;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.32em;
-  text-transform: uppercase;
-  animation: fade-up 500ms 40ms var(--ease) both;
-}
-
-/* Thin rule before the tagline, echoing the line under the logo's wordmark. */
-.tagline::before {
-  content: '';
-  width: 28px;
-  height: 2px;
-  border-radius: 1px;
-  background: currentColor;
-  opacity: 0.6;
 }
 
 .intro {
@@ -106,31 +70,14 @@
   font-size: 16px;
   line-height: 23px;
   font-weight: 500;
-  animation: fade-up 500ms 80ms var(--ease) both;
-}
-
-.perks {
-  margin-top: 18px;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  animation: fade-up 500ms 160ms var(--ease) both;
-}
-
-.perk {
-  padding: 6px 12px;
-  border-radius: 999px;
-  border: 1.5px solid rgb(61 15 36 / 0.2);
-  background: rgb(255 255 255 / 0.18);
-  font-size: 13px;
-  font-weight: 600;
 }
 
 .sectionHead {
-  padding: 30px 20px 16px;
+  padding: 28px 20px 14px;
   display: flex;
   align-items: baseline;
   justify-content: space-between;
+  gap: 12px;
 }
 
 .h2 {
@@ -144,7 +91,6 @@
 .seeAll {
   font-size: 15px;
   font-weight: 600;
-  text-underline-offset: 3px;
 }
 
 .products {
@@ -155,18 +101,11 @@
   margin-top: 24px;
 }
 
-/* Phones show two small cards under the featured one. */
+/* Phones show two small cards under the featured one, as in the design. */
 @media (max-width: 639px) {
   .products .grid > :nth-child(n + 3) {
     display: none;
   }
-}
-
-/* Header links, the hero button and the big logo appear on larger screens. */
-.nav,
-.heroCta,
-.heroVisual {
-  display: none;
 }
 
 .seeAllButton {
@@ -174,10 +113,8 @@
 }
 
 .how {
-  margin: 40px 12px 0;
-  border-radius: 24px;
-  background:
-    radial-gradient(80% 60% at 100% 0%, rgb(255 79 147 / 0.18), transparent 60%), var(--panel);
+  margin-top: 36px;
+  background: var(--panel);
   color: var(--on-panel);
   padding: 32px 20px;
   display: flex;
@@ -199,19 +136,8 @@
 }
 
 .step {
-  position: relative;
   display: flex;
   gap: 14px;
-}
-
-/* Dotted line joining the step numbers. */
-.step:not(:last-child)::before {
-  content: '';
-  position: absolute;
-  left: 15px;
-  top: 38px;
-  bottom: -14px;
-  border-left: 2px dashed rgb(255 79 147 / 0.4);
 }
 
 .stepNumber {
@@ -226,7 +152,6 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 0 0 4px rgb(255 79 147 / 0.18);
 }
 
 .stepTitle {
@@ -239,30 +164,6 @@
   font-size: 14px;
   line-height: 20px;
   color: var(--on-panel-muted);
-}
-
-/* Full logo on its own black card: the logo artwork has a pure black background. */
-.brandCard {
-  margin: 28px 12px 0;
-  padding: 8px 0;
-  border-radius: 24px;
-  background: #000;
-  display: flex;
-  justify-content: center;
-  box-shadow: 0 0 0 1px rgb(255 79 147 / 0.25);
-}
-
-.brandLogo {
-  display: block;
-  width: 200px;
-  height: 200px;
-}
-
-/* Brand card and footer: stacked on phones, side by side on tablets. */
-.closing {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
 }
 
 .footer {
@@ -314,25 +215,24 @@
   color: var(--muted);
 }
 
-/* ---------- Tablets (iPad portrait and up) ---------- */
+/* ---------- Tablets ---------- */
+@media (min-width: 640px) and (max-width: 1023px) {
+  /* Three small cards in one row. */
+  .products .grid > :nth-child(n + 4) {
+    display: none;
+  }
+}
+
 @media (min-width: 768px) {
   .hero {
-    padding: 18px var(--pad) 64px;
-    border-radius: 0 0 44px 44px;
-  }
-
-  .heroArt {
-    right: -60px;
-    bottom: -60px;
-    width: 420px;
-    height: 420px;
+    padding: 16px var(--pad) 48px;
   }
 
   .nav {
     display: flex;
     align-items: center;
-    gap: 28px;
-    margin-right: 12px;
+    gap: 24px;
+    margin-right: 8px;
   }
 
   .nav a {
@@ -340,112 +240,50 @@
     font-size: 15px;
     font-weight: 600;
     text-decoration: none;
-    background: linear-gradient(currentColor, currentColor) 0 100% / 0 2px no-repeat;
-    padding-bottom: 2px;
-    transition: background-size 200ms var(--ease);
   }
 
   .nav a:hover {
     color: var(--on-pink);
-    background-size: 100% 2px;
-  }
-
-  .place {
-    font-size: 15px;
+    text-decoration: underline;
+    text-underline-offset: 3px;
   }
 
   .title {
-    margin-top: 48px;
-    font-size: clamp(120px, 17vw, 200px);
+    margin-top: 56px;
+    font-size: clamp(140px, 21vw, 200px);
     letter-spacing: -2px;
-  }
-
-  .tagline {
-    margin-top: 18px;
-    font-size: 14px;
-  }
-
-  .tagline::before {
-    width: 44px;
   }
 
   .intro {
     margin-top: 24px;
-    max-width: 460px;
-    font-size: 19px;
-    line-height: 28px;
-  }
-
-  .perks {
-    margin-top: 24px;
-    gap: 10px;
-  }
-
-  .perk {
-    padding: 8px 16px;
-    font-size: 14px;
-  }
-
-  .heroCta {
-    margin-top: 32px;
-    align-self: flex-start;
-    height: 56px;
-    padding: 0 30px;
-    border-radius: 999px;
-    background: var(--on-pink);
-    color: var(--on-pink-inverse);
-    font-size: 16px;
-    font-weight: 700;
-    text-decoration: none;
-    display: inline-flex;
-    align-items: center;
-    transition:
-      transform 150ms var(--ease),
-      box-shadow 150ms var(--ease);
-  }
-
-  .heroCta:hover {
-    color: var(--on-pink-inverse);
-    transform: translateY(-2px);
-    box-shadow: 0 14px 30px -14px rgb(61 15 36 / 0.7);
-  }
-
-  .heroText {
-    display: flex;
-    flex-direction: column;
+    max-width: 420px;
+    font-size: 18px;
+    line-height: 26px;
   }
 
   .sectionHead {
-    padding: 64px var(--pad) 28px;
+    padding: 48px var(--pad) 20px;
   }
 
   .h2 {
-    font-size: 48px;
-    line-height: 50px;
-  }
-
-  .seeAll {
-    font-size: 16px;
+    font-size: 40px;
+    line-height: 42px;
   }
 
   .products {
     margin: 0 var(--pad);
   }
 
-  .grid {
-    margin-top: 28px;
-  }
-
   .seeAllButton {
-    margin: 40px auto 0;
-    width: 300px;
+    margin: 32px var(--pad) 0;
+    align-self: flex-start;
+    padding: 0 32px;
   }
 
   .how {
-    margin: 80px var(--pad) 0;
-    padding: 48px;
-    border-radius: 32px;
-    gap: 36px;
+    margin-top: 64px;
+    padding: 48px var(--pad);
+    gap: 32px;
   }
 
   .steps {
@@ -456,199 +294,99 @@
   .step {
     flex: 1;
     flex-direction: column;
-    gap: 16px;
-  }
-
-  /* The dotted line now runs across, from one number to the next. */
-  .step:not(:last-child)::before {
-    left: 52px;
-    right: -20px;
-    top: 19px;
-    bottom: auto;
-    border-left: 0;
-    border-top: 2px dashed rgb(255 79 147 / 0.4);
-  }
-
-  .stepNumber {
-    width: 40px;
-    height: 40px;
-    border-radius: 20px;
-    font-size: 17px;
+    gap: 14px;
   }
 
   .stepTitle {
-    font-size: 19px;
-    line-height: 26px;
+    font-size: 18px;
+    line-height: 24px;
   }
 
   .stepText {
-    margin-top: 4px;
+    margin-top: 2px;
     font-size: 15px;
     line-height: 22px;
   }
 
-  .closing {
-    padding: 64px var(--pad) 40px;
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr);
-    align-items: center;
-    gap: 40px 48px;
-  }
-
-  .brandCard {
-    margin: 0;
-    padding: 8px;
-  }
-
   .footer {
-    margin: 0;
-    padding: 0;
+    padding: 40px var(--pad) 32px;
     display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: 18px;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 16px 32px;
   }
 
   .footerQuestion {
-    font-family: var(--font-display);
-    font-weight: 800;
-    font-size: 34px;
-    line-height: 36px;
+    font-size: 18px;
   }
 
   .whatsapp {
-    height: 54px;
-    padding: 0 28px;
-    justify-self: start;
-    font-size: 16px;
+    padding: 0 24px;
   }
 
   .footerBottom {
-    padding-top: 18px;
+    grid-column: 1 / -1;
+    padding-top: 16px;
     border-top: 1px solid var(--rule);
-  }
-}
-
-/* Tablets show three small cards in one row. */
-@media (min-width: 640px) and (max-width: 1023px) {
-  .products .grid > :nth-child(n + 4) {
-    display: none;
   }
 }
 
 /* ---------- Laptops and desktops ---------- */
 @media (min-width: 1024px) {
-  /* The hero fills most of the first screen: headline left, logo right. */
+  /* Name on the left, the short intro set against its baseline on the right. */
   .hero {
-    min-height: min(820px, calc(100vh - 40px));
-    min-height: min(820px, calc(100svh - 40px));
-    box-sizing: border-box;
-    padding-bottom: 72px;
+    display: grid;
+    grid-template-columns: auto minmax(220px, 340px);
+    justify-content: space-between;
+    column-gap: 48px;
+    padding-bottom: 56px;
   }
 
-  .heroBody {
-    flex: 1;
-    display: grid;
-    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
-    align-items: center;
-    gap: 48px;
+  .topRow {
+    grid-column: 1 / -1;
   }
 
   .title {
-    margin-top: 0;
-    font-size: clamp(140px, 13vw, 230px);
+    margin-top: 72px;
+    font-size: clamp(150px, 14vw, 220px);
   }
 
-  .heroVisual {
-    display: flex;
-    justify-content: center;
-    animation: fade-up 600ms 120ms var(--ease) both;
-  }
-
-  .heroLogo {
-    display: block;
-    width: 100%;
-    max-width: 440px;
-    height: auto;
-    aspect-ratio: 1;
-    border-radius: 36px;
-    background: #000;
-    box-shadow:
-      0 0 0 3px rgb(255 255 255 / 0.4),
-      0 40px 80px -30px rgb(61 15 36 / 0.7);
-    transform: rotate(3deg);
-    transition: transform 400ms var(--ease);
-  }
-
-  .heroLogo:hover {
-    transform: rotate(0deg) scale(1.02);
-  }
-
-  .heroArt {
-    left: 38%;
-    right: auto;
-    bottom: -120px;
-    width: 560px;
-    height: 560px;
+  .intro {
+    align-self: end;
+    margin: 0;
   }
 
   .sectionHead {
-    padding-top: 88px;
+    padding-top: 72px;
   }
 
   /* Featured shirt on the left, a 2 x 2 grid of the next four on the right. */
   .products {
     display: grid;
     grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
-    gap: 28px;
+    gap: 24px;
+  }
+
+  .products .grid svg {
+    width: auto;
+    height: 72%;
+    aspect-ratio: 1;
   }
 
   .products .grid {
     --card-ratio: 6 / 5;
     margin-top: 0;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 28px 24px;
+    gap: 24px;
   }
 
   .how {
-    margin-top: 104px;
-    padding: 64px;
+    margin-top: 88px;
+    padding-top: 64px;
+    padding-bottom: 64px;
     display: grid;
     grid-template-columns: minmax(220px, 0.8fr) minmax(0, 2.2fr);
     align-items: start;
-    gap: 56px;
-  }
-
-  .howTitle {
-    font-size: 54px;
-    line-height: 54px;
-  }
-
-  /* The logo is already in the hero, so the footer runs full width. */
-  .brandCard {
-    display: none;
-  }
-
-  .closing {
-    padding-top: 88px;
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .footer {
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-items: center;
-    gap: 24px 40px;
-  }
-
-  .footerQuestion {
-    font-size: 44px;
-    line-height: 46px;
-  }
-
-  .whatsapp {
-    justify-self: end;
-  }
-
-  .footerBottom {
-    grid-column: 1 / -1;
+    gap: 48px;
   }
 }

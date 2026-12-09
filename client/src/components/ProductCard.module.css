@@ -1,3 +1,4 @@
+/* Product cards from the Home design: flat blush image box, name and price below. */
 .featured,
 .grid {
   display: block;
@@ -12,33 +13,27 @@
 
 .featuredImage,
 .gridImage {
+  position: relative;
   overflow: hidden;
-  transition:
-    transform 200ms var(--ease),
-    box-shadow 200ms var(--ease);
+  background: var(--blush);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 150ms;
 }
 
-.featuredImage > :first-child,
-.gridImage > :first-child {
-  transition: transform 300ms var(--ease);
-}
-
+/* Hover: the image box darkens one step and the name underlines. */
 @media (hover: hover) {
   .featured:hover .featuredImage,
   .grid:hover .gridImage {
-    transform: translateY(-3px);
-    box-shadow: var(--shadow-card);
+    background: var(--rule);
   }
 
-  .featured:hover .featuredImage > :first-child,
-  .grid:hover .gridImage > :first-child {
-    transform: scale(1.04);
+  .featured:hover .featuredName,
+  .grid:hover .gridName {
+    text-decoration: underline;
+    text-underline-offset: 3px;
   }
-}
-
-.featured:active .featuredImage,
-.grid:active .gridImage {
-  transform: scale(0.98);
 }
 
 .featured:focus-visible,
@@ -65,49 +60,12 @@
 .featured {
   display: flex;
   flex-direction: column;
-  animation: fade-up 450ms var(--ease) both;
-}
-
-.grid {
-  animation: fade-up 450ms var(--ease) both;
 }
 
 .featuredImage {
-  position: relative;
   flex: 1;
-  height: 260px;
-  border-radius: 22px;
-  background: linear-gradient(160deg, var(--blush) 30%, var(--blush-deep));
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.arrow {
-  position: absolute;
-  right: 14px;
-  bottom: 14px;
-  width: 38px;
-  height: 38px;
-  border-radius: 19px;
-  background: var(--paper);
-  color: var(--wine);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  box-shadow: var(--shadow-card);
-  transition:
-    background-color 200ms,
-    color 200ms,
-    transform 200ms var(--ease);
-}
-
-@media (hover: hover) {
-  .featured:hover .arrow {
-    background: var(--pink);
-    color: var(--on-pink);
-    transform: rotate(45deg);
-  }
+  height: 240px;
+  border-radius: 20px;
 }
 
 .newPill {
@@ -149,13 +107,8 @@
 }
 
 .gridImage {
-  position: relative;
-  height: 190px;
-  border-radius: 18px;
-  background: linear-gradient(160deg, var(--blush) 30%, var(--blush-deep));
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  height: 180px;
+  border-radius: 16px;
 }
 
 .gridName {
@@ -195,12 +148,29 @@
     font-size: 16px;
     line-height: 22px;
   }
+
+  /* The shirt drawing grows with its box, keeping the phone design's proportion.
+     (Photos already fill the box.) */
+  .gridImage > svg {
+    width: 70%;
+    height: auto;
+  }
 }
 
 @media (min-width: 768px) {
   .featuredImage {
-    height: 400px;
-    border-radius: 26px;
+    height: 380px;
+  }
+
+  .featuredImage > svg {
+    width: auto;
+    height: 76%;
+    aspect-ratio: 1;
+  }
+
+  /* Keep the outline as fine as on phones when the drawing is scaled up. */
+  .featuredImage > svg path {
+    stroke-width: 0.8;
   }
 }
 
@@ -212,7 +182,6 @@
 
   .featuredImage {
     min-height: 420px;
-    border-radius: 28px;
   }
 
   .featuredName,
@@ -225,18 +194,4 @@
   .gridList {
     grid-template-columns: repeat(5, minmax(0, 1fr));
   }
-}
-
-/* Cards rise in one after another. */
-.gridList > :nth-child(2) {
-  animation-delay: 60ms;
-}
-.gridList > :nth-child(3) {
-  animation-delay: 120ms;
-}
-.gridList > :nth-child(4) {
-  animation-delay: 180ms;
-}
-.gridList > :nth-child(n + 5) {
-  animation-delay: 240ms;
 }

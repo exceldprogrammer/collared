@@ -91,8 +91,8 @@
   width: 88px;
   height: 104px;
   overflow: hidden;
-  border-radius: 14px;
-  background: linear-gradient(160deg, var(--blush) 30%, var(--blush-deep));
+  border-radius: 12px;
+  background: var(--blush);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -166,10 +166,8 @@
 }
 
 .summary {
-  margin: auto 20px 16px;
-  padding: 16px 18px;
-  border-radius: 16px;
-  background: var(--blush);
+  margin-top: auto;
+  padding: 20px 20px 18px;
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -194,11 +192,9 @@
   position: sticky;
   bottom: 0;
   z-index: 1;
-  background:
-    radial-gradient(80% 120% at 100% 0%, rgb(255 255 255 / 0.25), transparent 60%), var(--pink);
+  background: var(--pink);
   color: var(--on-pink);
-  border-radius: 22px 22px 0 0;
-  padding: 16px 20px 18px;
+  padding: 14px 20px 16px;
   display: flex;
   align-items: center;
   gap: 16px;
@@ -273,7 +269,7 @@
   .image {
     width: 120px;
     height: 144px;
-    border-radius: 18px;
+    border-radius: 14px;
   }
 
   .name,
@@ -287,7 +283,7 @@
   }
 
   .summary {
-    margin: 32px var(--pad) 16px;
+    padding: 32px var(--pad) 18px;
   }
 
   .soldOutNotice {
@@ -329,28 +325,32 @@
     margin: 20px 0 0;
   }
 
+  /* One card: summary rows on top, the pink total band at the bottom. */
   .aside {
     display: flex;
     flex-direction: column;
     position: sticky;
     top: 24px;
     margin-top: 32px;
+    border: 1.5px solid var(--rule);
+    border-radius: 16px;
+    overflow: hidden;
+    background: var(--white);
   }
 
   .summary {
-    margin: 0 0 12px;
-    padding: 20px 22px;
+    margin: 0;
+    padding: 20px;
     font-size: 16px;
   }
 
   .soldOutNotice {
-    margin: 0 0 12px;
+    margin: 0 20px 16px;
   }
 
   .totalBar {
     position: static;
-    border-radius: 22px;
-    padding: 22px;
+    padding: 20px;
     flex-direction: column;
     align-items: stretch;
   }

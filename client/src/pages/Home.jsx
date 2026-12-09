@@ -11,7 +11,7 @@ import {
   GridCard,
   GridCardSkeleton,
 } from '../components/ProductCard.jsx';
-import { ChatIcon, CollarMark } from '../components/Icons.jsx';
+import { ChatIcon } from '../components/Icons.jsx';
 import { Status } from '../components/Status.jsx';
 import { useDocumentTitle } from '../lib/useDocumentTitle.js';
 import cards from '../components/ProductCard.module.css';
@@ -34,14 +34,13 @@ export default function Home() {
   return (
     <Page>
       <header className={styles.hero}>
-        <CollarMark className={styles.heroArt} />
         <div className={styles.topRow}>
           <div className={styles.brandRow}>
             <img
               src="/logo-mark.png"
               alt="Collared"
-              width="44"
-              height="44"
+              width="32"
+              height="32"
               className={styles.brandBadge}
             />
             <span className={styles.place}>Covenant University, Ota</span>
@@ -60,28 +59,11 @@ export default function Home() {
             <CartButton badge="paper" />
           </div>
         </div>
-        <div className={styles.heroBody}>
-          <div className={styles.heroText}>
-            <h1 className={styles.title}>Collared</h1>
-            <p className={styles.tagline}>Wear confidence</p>
-            <p className={styles.intro}>
-              Shirts made for Covenant students. Order here and we bring it to your hostel room for
-              ₦500.
-            </p>
-            <div className={styles.perks}>
-              <span className={styles.perk}>Hostel delivery</span>
-              <span className={styles.perk}>Sizes S to XXL</span>
-              <span className={styles.perk}>Pay with Paystack</span>
-            </div>
-            <Link to="/shirts" className={styles.heroCta}>
-              Shop the shirts
-            </Link>
-          </div>
-          {/* Big logo beside the headline on laptops and desktops. */}
-          <div className={styles.heroVisual} aria-hidden="true">
-            <img src="/logo.jpg" alt="" width="360" height="360" className={styles.heroLogo} />
-          </div>
-        </div>
+        <h1 className={styles.title}>Collared</h1>
+        <p className={styles.intro}>
+          Shirts made for Covenant students. Order here and we bring it to your hostel room for
+          ₦500.
+        </p>
       </header>
 
       <div className={styles.sectionHead}>
@@ -141,39 +123,26 @@ export default function Home() {
         </ol>
       </section>
 
-      <div className={styles.closing}>
-        <div className={styles.brandCard}>
-          <img
-            src="/logo.jpg"
-            alt="Collared, wear confidence"
-            width="200"
-            height="200"
-            loading="lazy"
-            className={styles.brandLogo}
-          />
+      <footer className={styles.footer}>
+        <div className={styles.footerQuestion}>Not sure about your size?</div>
+        {WHATSAPP_URL && (
+          <a
+            href={WHATSAPP_URL}
+            className={styles.whatsapp}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <ChatIcon />
+            Message us on WhatsApp
+          </a>
+        )}
+        <div className={styles.footerBottom}>
+          <span className={styles.copyright}>© Collared</span>
+          <Link to="/privacy" className={styles.footerLink}>
+            Privacy
+          </Link>
         </div>
-
-        <footer className={styles.footer}>
-          <div className={styles.footerQuestion}>Not sure about your size?</div>
-          {WHATSAPP_URL && (
-            <a
-              href={WHATSAPP_URL}
-              className={styles.whatsapp}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              <ChatIcon />
-              Message us on WhatsApp
-            </a>
-          )}
-          <div className={styles.footerBottom}>
-            <span className={styles.copyright}>© {new Date().getFullYear()} Collared</span>
-            <Link to="/privacy" className={styles.footerLink}>
-              Privacy
-            </Link>
-          </div>
-        </footer>
-      </div>
+      </footer>
     </Page>
   );
 }

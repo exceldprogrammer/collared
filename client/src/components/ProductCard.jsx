@@ -1,7 +1,6 @@
 import { Link } from 'react-router-dom';
 import { formatNaira } from '../lib/money.js';
 import { ProductImage } from './ProductImage.jsx';
-import { ArrowIcon } from './Icons.jsx';
 import styles from './ProductCard.module.css';
 
 export function FeaturedCard({ product, tone = 'white' }) {
@@ -10,9 +9,6 @@ export function FeaturedCard({ product, tone = 'white' }) {
       <div className={styles.featuredImage}>
         <ProductImage url={product.imageUrl} silhouetteSize={190} tone={tone} strokeWidth={1.5} />
         {product.isNew && <span className={styles.newPill}>New</span>}
-        <span className={styles.arrow}>
-          <ArrowIcon />
-        </span>
       </div>
       <div className={styles.featuredInfo}>
         <span className={styles.featuredName}>{product.name}</span>

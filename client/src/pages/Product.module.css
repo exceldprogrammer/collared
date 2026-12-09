@@ -13,13 +13,10 @@
 
 .imageArea {
   position: relative;
-  height: 420px;
+  height: 400px;
   flex: none;
   overflow: hidden;
-  border-radius: 0 0 28px 28px;
-  background:
-    radial-gradient(70% 60% at 50% 45%, var(--glow), transparent 70%),
-    linear-gradient(170deg, var(--blush) 30%, var(--blush-deep));
+  background: var(--blush);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -64,6 +61,7 @@
   border-radius: 12px;
   border: 2px solid transparent;
   background: var(--blush);
+  box-sizing: border-box;
   padding: 0;
   overflow: hidden;
   cursor: pointer;
@@ -133,15 +131,11 @@
 }
 
 .delivery {
-  margin: 20px 20px 24px;
-  padding: 12px 14px;
-  border-radius: 14px;
-  background: var(--blush);
+  padding: 18px 20px 24px;
   display: flex;
   align-items: center;
   gap: 10px;
   font-size: 14px;
-  font-weight: 600;
 }
 
 .barInfo {
@@ -174,13 +168,11 @@
   border-radius: 14px;
   background: var(--wine);
   color: var(--paper);
-  box-shadow: var(--shadow-card);
   display: flex;
   align-items: center;
   gap: 10px;
   font-size: 14px;
   font-weight: 600;
-  animation: fade-up 220ms var(--ease) both;
 }
 
 .toastCheck {
@@ -193,7 +185,6 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 13px;
 }
 
 .toastText {
@@ -225,7 +216,17 @@
 
   .imageArea {
     height: min(620px, 62vh);
-    border-radius: 0 0 40px 40px;
+  }
+
+  /* Shirt drawing scales with the photo area, as in the phone design. */
+  .imageArea > svg {
+    width: auto;
+    height: 70%;
+    aspect-ratio: 1;
+  }
+
+  .imageArea > svg path {
+    stroke-width: 0.6;
   }
 
   .overlay {
@@ -275,8 +276,7 @@
   }
 
   .delivery {
-    margin: 28px var(--pad) 32px;
-    padding: 16px 18px;
+    padding: 24px var(--pad) 32px;
     font-size: 15px;
   }
 
@@ -306,7 +306,7 @@
 
   .imageArea {
     height: min(740px, calc(100vh - 140px));
-    border-radius: 32px;
+    border-radius: 20px;
   }
 
   .overlay {
@@ -363,7 +363,7 @@
   }
 
   .delivery {
-    margin: 28px 0 0;
+    padding: 24px 0 0;
   }
 
   /* The buy bar becomes a card under the details instead of sticking to the screen. */
@@ -372,11 +372,7 @@
     margin-top: 24px;
     padding: 16px 18px;
     border: 1px solid var(--rule);
-    border-radius: 20px;
-    background: var(--white);
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-    box-shadow: var(--shadow-card);
+    border-radius: 16px;
   }
 
   .toast {

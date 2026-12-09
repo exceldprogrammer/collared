@@ -85,4 +85,19 @@
   .content {
     padding: 96px 32px 48px;
   }
+
+  .title {
+    font-size: 64px;
+    line-height: 64px;
+  }
+
+  .text {
+    font-size: 17px;
+    line-height: 26px;
+  }
+
+  .homeButton {
+    align-self: flex-start;
+    padding: 0 32px;
+  }
 }

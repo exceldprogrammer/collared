@@ -21,8 +21,7 @@
 
 @media (min-width: 520px) {
   .framed {
-    box-shadow:
-      0 0 0 1px var(--rule),
-      0 30px 80px -40px rgb(var(--shadow-color) / 0.45);
+    border-left: 1px solid var(--rule);
+    border-right: 1px solid var(--rule);
   }
 }

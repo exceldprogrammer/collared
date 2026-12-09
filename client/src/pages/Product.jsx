@@ -175,7 +175,18 @@ function ProductView({ product }) {
             {toast && (
               <div key={toast.id} className={styles.toast}>
                 <span className={styles.toastCheck} aria-hidden="true">
-                  ✓
+                  <svg
+                    width="14"
+                    height="14"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="3"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  >
+                    <path d="M5 12l5 5 9-10" />
+                  </svg>
                 </span>
                 <span className={styles.toastText}>{toast.text}</span>
                 <Link to="/cart" className={styles.toastLink}>

@@ -9,9 +9,6 @@ body {
   background: var(--paper);
   color: var(--wine);
   font-family: var(--font-body);
-  transition:
-    background-color 200ms,
-    color 200ms;
 }
 
 /* Base rules from the reference designs. */
@@ -51,48 +48,12 @@ a:hover {
 @media (min-width: 520px) {
   html:has([data-page='framed']),
   html:has([data-page='framed']) body {
-    background: var(--backdrop);
+    background: var(--blush);
   }
 }
 
-/* Loading placeholder shimmer. Doubled class so it wins over module backgrounds,
-   which load after this file. */
+/* Loading placeholder: a flat blush block. Doubled class so it wins over module
+   backgrounds, which load after this file. */
 .skeleton.skeleton {
-  background: linear-gradient(
-    90deg,
-    var(--blush) 25%,
-    var(--blush-highlight) 50%,
-    var(--blush) 75%
-  );
-  background-size: 200% 100%;
-  animation: skeleton-shimmer 1.2s ease-in-out infinite;
-}
-
-@keyframes skeleton-shimmer {
-  from {
-    background-position: 100% 0;
-  }
-  to {
-    background-position: -100% 0;
-  }
-}
-
-@keyframes fade-up {
-  from {
-    opacity: 0;
-    transform: translateY(8px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    transition: none !important;
-    animation: none !important;
-  }
+  background: var(--blush);
 }

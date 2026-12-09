@@ -37,3 +37,35 @@
   font-size: 15px;
   font-weight: 600;
 }
+
+/* Larger screens: the message sits in the middle of the page, at a bigger size. */
+@media (min-width: 768px) {
+  .content {
+    flex: 1;
+    justify-content: center;
+    padding: 64px 32px;
+  }
+
+  .code {
+    font-size: 160px;
+  }
+
+  .title {
+    font-size: 56px;
+    line-height: 58px;
+  }
+
+  .text {
+    font-size: 17px;
+    line-height: 26px;
+  }
+
+  .button {
+    align-self: flex-start;
+    padding: 0 32px;
+  }
+
+  .home {
+    align-self: flex-start;
+  }
+}
