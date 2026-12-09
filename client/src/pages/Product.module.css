@@ -1,3 +1,10 @@
+/* Wrappers that only take part in the layout from laptops up. */
+.layout,
+.gallery,
+.panel {
+  display: contents;
+}
+
 .plainTop {
   padding: 12px 12px 0;
   display: flex;
@@ -208,4 +215,172 @@
 .toastLink:hover {
   background: var(--blush);
   color: var(--wine);
+}
+
+/* ---------- Tablets ---------- */
+@media (min-width: 768px) {
+  .plainTop {
+    padding: 20px calc(var(--pad) - 8px) 0;
+  }
+
+  .imageArea {
+    height: min(620px, 62vh);
+    border-radius: 0 0 40px 40px;
+  }
+
+  .overlay {
+    top: 20px;
+    left: calc(var(--pad) - 8px);
+    right: calc(var(--pad) - 8px);
+  }
+
+  .counter {
+    right: var(--pad);
+    bottom: 20px;
+  }
+
+  .thumbs {
+    padding: 16px var(--pad) 0;
+  }
+
+  .thumb {
+    width: 80px;
+    height: 80px;
+    border-radius: 14px;
+  }
+
+  .info,
+  .sizeSection {
+    padding-left: var(--pad);
+    padding-right: var(--pad);
+  }
+
+  .info {
+    padding-top: 28px;
+  }
+
+  .name {
+    font-size: 52px;
+    line-height: 54px;
+  }
+
+  .price {
+    font-size: 24px;
+  }
+
+  .description {
+    max-width: 620px;
+    font-size: 17px;
+    line-height: 26px;
+  }
+
+  .delivery {
+    margin: 28px var(--pad) 32px;
+    padding: 16px 18px;
+    font-size: 15px;
+  }
+
+  .buyBar {
+    padding: 14px var(--pad) 18px;
+  }
+}
+
+/* ---------- Laptops and desktops ---------- */
+@media (min-width: 1024px) {
+  .layout {
+    flex: 1;
+    box-sizing: border-box;
+    padding: 24px var(--pad) 72px;
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(360px, 1fr);
+    align-items: start;
+    gap: 64px;
+  }
+
+  /* The photos stay in view while the details scroll. */
+  .gallery {
+    display: block;
+    position: sticky;
+    top: 24px;
+  }
+
+  .imageArea {
+    height: min(740px, calc(100vh - 140px));
+    border-radius: 32px;
+  }
+
+  .overlay {
+    top: 16px;
+    left: 16px;
+    right: 16px;
+  }
+
+  .counter {
+    right: 18px;
+    bottom: 18px;
+  }
+
+  .thumbs {
+    padding: 16px 0 0;
+  }
+
+  .panel {
+    display: flex;
+    flex-direction: column;
+    padding-top: 40px;
+  }
+
+  .info,
+  .sizeSection {
+    padding-left: 0;
+    padding-right: 0;
+  }
+
+  .info {
+    padding-top: 0;
+  }
+
+  .nameRow {
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .name {
+    font-size: clamp(56px, 5vw, 76px);
+    line-height: 0.95;
+  }
+
+  .price {
+    font-size: 28px;
+  }
+
+  .description {
+    margin-top: 18px;
+  }
+
+  .sizeSection {
+    padding-top: 32px;
+  }
+
+  .delivery {
+    margin: 28px 0 0;
+  }
+
+  /* The buy bar becomes a card under the details instead of sticking to the screen. */
+  .buyBar {
+    position: relative;
+    margin-top: 24px;
+    padding: 16px 18px;
+    border: 1px solid var(--rule);
+    border-radius: 20px;
+    background: var(--white);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    box-shadow: var(--shadow-card);
+  }
+
+  .toast {
+    left: 0;
+    right: 0;
+  }
 }

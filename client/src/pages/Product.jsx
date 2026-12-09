@@ -97,100 +97,107 @@ function ProductView({ product }) {
 
   return (
     <Page>
-      <div
-        className={styles.imageArea}
-        onPointerDown={onPointerDown}
-        onPointerUp={onPointerUp}
-        onPointerCancel={() => (swipeStart.current = null)}
-      >
-        <ProductImage
-          url={current?.url}
-          alt={product.name}
-          silhouetteSize={280}
-          tone="pink"
-          strokeWidth={1}
-        />
-        <div className={styles.overlay}>
-          <BackButton to="/" filled />
-          <CartButton />
-        </div>
-        {images.length > 0 && (
-          <span className={styles.counter}>
-            {photo + 1} of {images.length}
-          </span>
-        )}
-      </div>
-
-      {images.length > 1 && (
-        <div className={styles.thumbs}>
-          {images.map((img, i) => (
-            <button
-              key={img.url}
-              type="button"
-              aria-label={`Photo ${i + 1}`}
-              aria-pressed={i === photo}
-              onClick={() => setPhoto(i)}
-              className={`${styles.thumb} ${i === photo ? styles.thumbSelected : ''}`}
-            >
-              <ProductImage url={img.url} />
-            </button>
-          ))}
-        </div>
-      )}
-
-      <div className={styles.info}>
-        <div className={styles.nameRow}>
-          <h1 className={styles.name}>{product.name}</h1>
-          <span className={styles.price}>{formatNaira(product.priceKobo)}</span>
-        </div>
-        {product.description && <p className={styles.description}>{product.description}</p>}
-      </div>
-
-      <div className={styles.sizeSection}>
-        <div className={styles.sizeHead}>
-          <span className={styles.sizeLabel}>Size</span>
-          <button
-            type="button"
-            className={`${buttons.textLink} ${styles.guideLink}`}
-            onClick={() => setGuideOpen(true)}
+      {/* Phones: one column. Laptops: photos on the left, details and buying on the right. */}
+      <div className={styles.layout}>
+        <div className={styles.gallery}>
+          <div
+            className={styles.imageArea}
+            onPointerDown={onPointerDown}
+            onPointerUp={onPointerUp}
+            onPointerCancel={() => (swipeStart.current = null)}
           >
-            Size guide
-          </button>
-        </div>
-        <SizeChips sizes={product.sizes} selected={size} onSelect={choose} />
-        {notice && <p className={styles.notice}>{notice}</p>}
-      </div>
-
-      <div className={styles.delivery}>
-        <HostelIcon />
-        <span>Delivered to your hostel room for ₦500</span>
-      </div>
-
-      <BottomBar>
-        {toast && (
-          <div key={toast.id} className={styles.toast}>
-            <span className={styles.toastCheck} aria-hidden="true">
-              ✓
-            </span>
-            <span className={styles.toastText}>{toast.text}</span>
-            <Link to="/cart" className={styles.toastLink}>
-              View cart
-            </Link>
+            <ProductImage
+              url={current?.url}
+              alt={product.name}
+              silhouetteSize={280}
+              tone="pink"
+              strokeWidth={1}
+            />
+            <div className={styles.overlay}>
+              <BackButton to="/" filled />
+              <CartButton />
+            </div>
+            {images.length > 0 && (
+              <span className={styles.counter}>
+                {photo + 1} of {images.length}
+              </span>
+            )}
           </div>
-        )}
-        <div className={styles.barInfo}>
-          <span className={styles.barPrice}>{formatNaira(product.priceKobo)}</span>
-          <span className={styles.barSize}>{size ? `Size ${size}` : 'Pick a size'}</span>
+
+          {images.length > 1 && (
+            <div className={styles.thumbs}>
+              {images.map((img, i) => (
+                <button
+                  key={img.url}
+                  type="button"
+                  aria-label={`Photo ${i + 1}`}
+                  aria-pressed={i === photo}
+                  onClick={() => setPhoto(i)}
+                  className={`${styles.thumb} ${i === photo ? styles.thumbSelected : ''}`}
+                >
+                  <ProductImage url={img.url} />
+                </button>
+              ))}
+            </div>
+          )}
         </div>
-        <button
-          type="button"
-          className={`${buttons.primary} ${styles.addButton}`}
-          disabled={!size}
-          onClick={addToCart}
-        >
-          Add to cart
-        </button>
-      </BottomBar>
+
+        <div className={styles.panel}>
+          <div className={styles.info}>
+            <div className={styles.nameRow}>
+              <h1 className={styles.name}>{product.name}</h1>
+              <span className={styles.price}>{formatNaira(product.priceKobo)}</span>
+            </div>
+            {product.description && <p className={styles.description}>{product.description}</p>}
+          </div>
+
+          <div className={styles.sizeSection}>
+            <div className={styles.sizeHead}>
+              <span className={styles.sizeLabel}>Size</span>
+              <button
+                type="button"
+                className={`${buttons.textLink} ${styles.guideLink}`}
+                onClick={() => setGuideOpen(true)}
+              >
+                Size guide
+              </button>
+            </div>
+            <SizeChips sizes={product.sizes} selected={size} onSelect={choose} />
+            {notice && <p className={styles.notice}>{notice}</p>}
+          </div>
+
+          <div className={styles.delivery}>
+            <HostelIcon />
+            <span>Delivered to your hostel room for ₦500</span>
+          </div>
+
+          <BottomBar className={styles.buyBar}>
+            {toast && (
+              <div key={toast.id} className={styles.toast}>
+                <span className={styles.toastCheck} aria-hidden="true">
+                  ✓
+                </span>
+                <span className={styles.toastText}>{toast.text}</span>
+                <Link to="/cart" className={styles.toastLink}>
+                  View cart
+                </Link>
+              </div>
+            )}
+            <div className={styles.barInfo}>
+              <span className={styles.barPrice}>{formatNaira(product.priceKobo)}</span>
+              <span className={styles.barSize}>{size ? `Size ${size}` : 'Pick a size'}</span>
+            </div>
+            <button
+              type="button"
+              className={`${buttons.primary} ${styles.addButton}`}
+              disabled={!size}
+              onClick={addToCart}
+            >
+              Add to cart
+            </button>
+          </BottomBar>
+        </div>
+      </div>
 
       <p className="visually-hidden" aria-live="polite">
         {announce}

@@ -47,10 +47,10 @@ a:hover {
   border: 0;
 }
 
-/* Wide screens: the shop stays a phone-width column, framed on a soft backdrop. */
+/* Admin keeps a framed phone-width column; the soft backdrop shows around it. */
 @media (min-width: 520px) {
-  html,
-  body {
+  html:has([data-page='framed']),
+  html:has([data-page='framed']) body {
     background: var(--backdrop);
   }
 }

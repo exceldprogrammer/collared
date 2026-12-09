@@ -1,3 +1,9 @@
+/* Wrappers that only take part in the layout from laptops up. */
+.layout,
+.aside {
+  display: contents;
+}
+
 .top {
   padding: 12px 12px 0;
 }
@@ -134,4 +140,122 @@
   text-align: center;
   font-size: 13px;
   color: var(--muted);
+}
+
+/* ---------- Tablets ---------- */
+@media (min-width: 768px) {
+  .top {
+    padding: 20px calc(var(--pad) - 8px) 0;
+  }
+
+  .title {
+    margin: 20px var(--pad) 0;
+    font-size: clamp(64px, 8vw, 104px);
+    line-height: 0.95;
+  }
+
+  .form {
+    padding: 32px var(--pad) 0;
+    gap: 32px;
+  }
+
+  /* Phone and email side by side; the name keeps the full row. */
+  .details {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px 16px;
+  }
+
+  .details > .label:first-of-type {
+    grid-column: 1 / -1;
+  }
+
+  .legend {
+    font-size: 20px;
+    margin-bottom: 16px;
+  }
+
+  .label {
+    font-size: 15px;
+  }
+
+  .input,
+  .select {
+    height: 54px;
+  }
+
+  .summary {
+    margin: 32px var(--pad) 0;
+    padding: 18px 20px;
+    font-size: 16px;
+  }
+
+  .privacy {
+    margin: 14px var(--pad) 28px;
+  }
+
+  .payBar {
+    padding: 14px var(--pad) 18px;
+  }
+}
+
+/* ---------- Laptops and desktops ---------- */
+@media (min-width: 1024px) {
+  /* Form on the left, total and pay button on the right. */
+  .layout {
+    flex: 1;
+    box-sizing: border-box;
+    padding: 0 var(--pad) 72px;
+    display: grid;
+    grid-template-columns: minmax(0, 1.5fr) minmax(320px, 1fr);
+    align-items: start;
+    gap: 64px;
+  }
+
+  .form {
+    padding: 36px 0 0;
+  }
+
+  .aside {
+    display: flex;
+    flex-direction: column;
+    position: sticky;
+    top: 24px;
+    margin-top: 36px;
+    padding: 24px;
+    border-radius: 24px;
+    background: var(--blush);
+  }
+
+  .summary {
+    margin: 0;
+    padding: 0 0 18px;
+    border-bottom: 1px solid var(--rule);
+    border-radius: 0;
+    background: none;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+  }
+
+  .summaryTotal {
+    font-family: var(--font-display);
+    font-weight: 900;
+    font-size: 44px;
+    line-height: 46px;
+  }
+
+  .privacy {
+    margin: 16px 0 20px;
+  }
+
+  .payBar {
+    position: static;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
 }

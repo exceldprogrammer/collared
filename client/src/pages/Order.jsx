@@ -68,7 +68,7 @@ export default function Order() {
 
   if (order === undefined && !failed) {
     return (
-      <Page>
+      <Page size="narrow">
         <Status>Loading…</Status>
       </Page>
     );
@@ -76,7 +76,7 @@ export default function Order() {
 
   if (order === null) {
     return (
-      <Page>
+      <Page size="narrow">
         <Status>
           We couldn&apos;t find that order. <Link to="/">Go to the home page</Link>
         </Status>
@@ -88,7 +88,7 @@ export default function Order() {
 
   const notReceived = timedOut || (order && order.status !== 'pending_payment');
   return (
-    <Page>
+    <Page size="narrow">
       <div className={styles.content}>
         {notReceived ? (
           <>
@@ -133,7 +133,7 @@ export default function Order() {
 
 function Confirmed({ order }) {
   return (
-    <Page>
+    <Page size="narrow">
       <div className={styles.content}>
         <h1 className={styles.title}>Order confirmed</h1>
         <p className={styles.text}>Thank you! Your receipt is on its way to your email.</p>

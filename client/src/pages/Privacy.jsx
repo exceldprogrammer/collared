@@ -6,7 +6,7 @@ import styles from './Privacy.module.css';
 export default function Privacy() {
   useDocumentTitle('Privacy');
   return (
-    <Page>
+    <Page size="narrow">
       <div className={styles.top}>
         <BackButton to="/" />
       </div>

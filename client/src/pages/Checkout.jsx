@@ -150,7 +150,7 @@ function CheckoutForm({ rows, hostels }) {
   };
 
   return (
-    <>
+    <div className={styles.layout}>
       <form id="checkout-form" className={styles.form} onSubmit={submit} noValidate>
         <fieldset className={`${styles.fieldset} ${styles.details}`}>
           <legend className={styles.legend}>Your details</legend>
@@ -223,32 +223,34 @@ function CheckoutForm({ rows, hostels }) {
         </fieldset>
       </form>
 
-      <div className={styles.summary}>
-        <span>{shirtCount(count)} and ₦500 delivery</span>
-        <span className={styles.summaryTotal}>{formatNaira(total)}</span>
+      <div className={styles.aside}>
+        <div className={styles.summary}>
+          <span>{shirtCount(count)} and ₦500 delivery</span>
+          <span className={styles.summaryTotal}>{formatNaira(total)}</span>
+        </div>
+
+        <p className={styles.privacy}>
+          We use your details only to deliver your order and send your receipt.{' '}
+          <Link to="/privacy">Privacy notice</Link>
+        </p>
+
+        <BottomBar column className={styles.payBar}>
+          {formError && (
+            <p className={styles.formError} role="alert">
+              {formError.text} {formError.toCart && <Link to="/cart">Go to your cart</Link>}
+            </p>
+          )}
+          <button
+            type="submit"
+            form="checkout-form"
+            className={buttons.primary}
+            disabled={submitting}
+          >
+            {submitting ? 'Opening Paystack…' : `Pay ${formatNaira(total)}`}
+          </button>
+          <span className={styles.secured}>Secured by Paystack. Card, bank transfer or USSD.</span>
+        </BottomBar>
       </div>
-
-      <p className={styles.privacy}>
-        We use your details only to deliver your order and send your receipt.{' '}
-        <Link to="/privacy">Privacy notice</Link>
-      </p>
-
-      <BottomBar column>
-        {formError && (
-          <p className={styles.formError} role="alert">
-            {formError.text} {formError.toCart && <Link to="/cart">Go to your cart</Link>}
-          </p>
-        )}
-        <button
-          type="submit"
-          form="checkout-form"
-          className={buttons.primary}
-          disabled={submitting}
-        >
-          {submitting ? 'Opening Paystack…' : `Pay ${formatNaira(total)}`}
-        </button>
-        <span className={styles.secured}>Secured by Paystack. Card, bank transfer or USSD.</span>
-      </BottomBar>
-    </>
+    </div>
   );
 }

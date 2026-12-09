@@ -1,3 +1,10 @@
+/* Wrappers that only take part in the layout from laptops up. */
+.layout,
+.items,
+.aside {
+  display: contents;
+}
+
 .top {
   padding: 12px 12px 0;
   display: flex;
@@ -222,4 +229,134 @@
 .totalBar .checkout {
   background: var(--on-pink);
   color: var(--on-pink-inverse);
+}
+
+/* ---------- Tablets ---------- */
+@media (min-width: 768px) {
+  .top {
+    padding: 20px calc(var(--pad) - 8px) 0;
+  }
+
+  .titleRow {
+    padding: 20px var(--pad) 0;
+  }
+
+  .title {
+    font-size: clamp(64px, 8vw, 104px);
+    line-height: 0.95;
+  }
+
+  .count {
+    font-size: 17px;
+  }
+
+  .emptyState {
+    margin: 40px var(--pad) 0;
+    padding: 64px 32px;
+    border-radius: 28px;
+  }
+
+  .emptyButton {
+    margin: 28px auto 0;
+    width: 300px;
+  }
+
+  .list {
+    margin: 28px var(--pad) 0;
+  }
+
+  .row {
+    padding: 20px 0;
+    gap: 20px;
+  }
+
+  .image {
+    width: 120px;
+    height: 144px;
+    border-radius: 18px;
+  }
+
+  .name,
+  .price {
+    font-size: 18px;
+    line-height: 24px;
+  }
+
+  .keepShopping {
+    margin: 18px var(--pad) 0;
+  }
+
+  .summary {
+    margin: 32px var(--pad) 16px;
+  }
+
+  .soldOutNotice {
+    margin: 0 var(--pad) 12px;
+  }
+
+  .totalBar {
+    padding: 18px var(--pad) 20px;
+  }
+
+  .checkout {
+    flex: 0 1 360px;
+    margin-left: auto;
+  }
+}
+
+/* ---------- Laptops and desktops ---------- */
+@media (min-width: 1024px) {
+  /* Items on the left, order summary on the right. */
+  .layout {
+    box-sizing: border-box;
+    padding: 0 var(--pad) 72px;
+    display: grid;
+    grid-template-columns: minmax(0, 1.7fr) minmax(320px, 1fr);
+    align-items: start;
+    gap: 56px;
+  }
+
+  .items {
+    display: block;
+  }
+
+  .list {
+    margin: 32px 0 0;
+  }
+
+  .keepShopping {
+    display: inline-block;
+    margin: 20px 0 0;
+  }
+
+  .aside {
+    display: flex;
+    flex-direction: column;
+    position: sticky;
+    top: 24px;
+    margin-top: 32px;
+  }
+
+  .summary {
+    margin: 0 0 12px;
+    padding: 20px 22px;
+    font-size: 16px;
+  }
+
+  .soldOutNotice {
+    margin: 0 0 12px;
+  }
+
+  .totalBar {
+    position: static;
+    border-radius: 22px;
+    padding: 22px;
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .checkout {
+    flex: none;
+    margin-left: 0;
+  }
 }

@@ -27,7 +27,8 @@ const STEPS = [
 export default function Home() {
   const { data: products, error, loading } = useAsync(fetchProducts, 'products');
   const [featured, ...rest] = products ?? [];
-  const grid = rest.slice(0, 2);
+  // Phones show two; tablets and up show four (CSS hides the extra two on phones).
+  const grid = rest.slice(0, 4);
   useDocumentTitle(null);
 
   return (
@@ -46,20 +47,40 @@ export default function Home() {
             <span className={styles.place}>Covenant University, Ota</span>
           </div>
           <div className={styles.topActions}>
+            <nav className={styles.nav} aria-label="Main">
+              <Link to="/shirts">Shirts</Link>
+              <a href="#how">Delivery</a>
+              {WHATSAPP_URL && (
+                <a href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer">
+                  Size help
+                </a>
+              )}
+            </nav>
             <ThemeToggle onPink />
             <CartButton badge="paper" />
           </div>
         </div>
-        <h1 className={styles.title}>Collared</h1>
-        <p className={styles.tagline}>Wear confidence</p>
-        <p className={styles.intro}>
-          Shirts made for Covenant students. Order here and we bring it to your hostel room for
-          ₦500.
-        </p>
-        <div className={styles.perks}>
-          <span className={styles.perk}>Hostel delivery</span>
-          <span className={styles.perk}>Sizes S to XXL</span>
-          <span className={styles.perk}>Pay with Paystack</span>
+        <div className={styles.heroBody}>
+          <div className={styles.heroText}>
+            <h1 className={styles.title}>Collared</h1>
+            <p className={styles.tagline}>Wear confidence</p>
+            <p className={styles.intro}>
+              Shirts made for Covenant students. Order here and we bring it to your hostel room for
+              ₦500.
+            </p>
+            <div className={styles.perks}>
+              <span className={styles.perk}>Hostel delivery</span>
+              <span className={styles.perk}>Sizes S to XXL</span>
+              <span className={styles.perk}>Pay with Paystack</span>
+            </div>
+            <Link to="/shirts" className={styles.heroCta}>
+              Shop the shirts
+            </Link>
+          </div>
+          {/* Big logo beside the headline on laptops and desktops. */}
+          <div className={styles.heroVisual} aria-hidden="true">
+            <img src="/logo.jpg" alt="" width="360" height="360" className={styles.heroLogo} />
+          </div>
         </div>
       </header>
 
@@ -75,23 +96,29 @@ export default function Home() {
           <p className="visually-hidden" role="status">
             Loading shirts…
           </p>
-          <FeaturedCardSkeleton />
-          <div className={`${cards.gridList} ${styles.grid}`}>
-            <GridCardSkeleton />
-            <GridCardSkeleton />
+          <div className={styles.products}>
+            <FeaturedCardSkeleton />
+            <div className={`${cards.gridList} ${styles.grid}`}>
+              {[0, 1, 2, 3].map((i) => (
+                <GridCardSkeleton key={i} />
+              ))}
+            </div>
           </div>
         </>
       )}
       {error && <Status>Something went wrong loading the shirts. Refresh to try again.</Status>}
       {products && products.length === 0 && <Status>No shirts right now. Check back soon.</Status>}
 
-      {featured && <FeaturedCard product={featured} tone="white" />}
-
-      {grid.length > 0 && (
-        <div className={`${cards.gridList} ${styles.grid}`}>
-          {grid.map((p, i) => (
-            <GridCard key={p.id} product={p} tone={i === 0 ? 'wine' : 'pink'} />
-          ))}
+      {featured && (
+        <div className={styles.products}>
+          <FeaturedCard product={featured} tone="white" />
+          {grid.length > 0 && (
+            <div className={`${cards.gridList} ${styles.grid}`}>
+              {grid.map((p, i) => (
+                <GridCard key={p.id} product={p} tone={i % 2 === 0 ? 'wine' : 'pink'} />
+              ))}
+            </div>
+          )}
         </div>
       )}
 
@@ -99,7 +126,7 @@ export default function Home() {
         See all shirts
       </Link>
 
-      <section className={styles.how}>
+      <section id="how" className={styles.how}>
         <h2 className={`${styles.h2} ${styles.howTitle}`}>How hostel delivery works</h2>
         <ol className={styles.steps}>
           {STEPS.map(([title, text], i) => (
@@ -114,37 +141,39 @@ export default function Home() {
         </ol>
       </section>
 
-      <div className={styles.brandCard}>
-        <img
-          src="/logo.jpg"
-          alt="Collared, wear confidence"
-          width="200"
-          height="200"
-          loading="lazy"
-          className={styles.brandLogo}
-        />
-      </div>
-
-      <footer className={styles.footer}>
-        <div className={styles.footerQuestion}>Not sure about your size?</div>
-        {WHATSAPP_URL && (
-          <a
-            href={WHATSAPP_URL}
-            className={styles.whatsapp}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <ChatIcon />
-            Message us on WhatsApp
-          </a>
-        )}
-        <div className={styles.footerBottom}>
-          <span className={styles.copyright}>© {new Date().getFullYear()} Collared</span>
-          <Link to="/privacy" className={styles.footerLink}>
-            Privacy
-          </Link>
+      <div className={styles.closing}>
+        <div className={styles.brandCard}>
+          <img
+            src="/logo.jpg"
+            alt="Collared, wear confidence"
+            width="200"
+            height="200"
+            loading="lazy"
+            className={styles.brandLogo}
+          />
         </div>
-      </footer>
+
+        <footer className={styles.footer}>
+          <div className={styles.footerQuestion}>Not sure about your size?</div>
+          {WHATSAPP_URL && (
+            <a
+              href={WHATSAPP_URL}
+              className={styles.whatsapp}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <ChatIcon />
+              Message us on WhatsApp
+            </a>
+          )}
+          <div className={styles.footerBottom}>
+            <span className={styles.copyright}>© {new Date().getFullYear()} Collared</span>
+            <Link to="/privacy" className={styles.footerLink}>
+              Privacy
+            </Link>
+          </div>
+        </footer>
+      </div>
     </Page>
   );
 }

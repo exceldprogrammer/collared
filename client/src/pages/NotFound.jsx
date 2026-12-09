@@ -7,7 +7,7 @@ import styles from './NotFound.module.css';
 export default function NotFound() {
   useDocumentTitle('Page not found');
   return (
-    <Page>
+    <Page size="narrow">
       <div className={styles.content}>
         <span className={styles.code}>404</span>
         <h1 className={styles.title}>This page has gone missing</h1>

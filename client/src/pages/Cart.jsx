@@ -75,87 +75,93 @@ export default function Cart() {
       ) : error ? (
         <Status>Something went wrong. Try again.</Status>
       ) : (
-        <>
-          <div className={styles.list}>
-            {rows.map(({ line, product, available }, i) => (
-              <div key={`${line.productId}-${line.size}`} className={styles.row}>
-                <div className={styles.image}>
-                  <ProductImage
-                    url={product.imageUrl}
-                    silhouetteSize={76}
-                    tone={i % 2 === 0 ? 'pink' : 'wine'}
-                    strokeWidth={2}
-                  />
-                </div>
-                <div className={styles.details}>
-                  <div className={styles.nameRow}>
-                    <span className={styles.name}>{product.name}</span>
-                    <span className={styles.price}>
-                      {formatNaira(product.priceKobo * line.quantity)}
-                    </span>
+        <div className={styles.layout}>
+          <div className={styles.items}>
+            <div className={styles.list}>
+              {rows.map(({ line, product, available }, i) => (
+                <div key={`${line.productId}-${line.size}`} className={styles.row}>
+                  <div className={styles.image}>
+                    <ProductImage
+                      url={product.imageUrl}
+                      silhouetteSize={76}
+                      tone={i % 2 === 0 ? 'pink' : 'wine'}
+                      strokeWidth={2}
+                    />
                   </div>
-                  <span className={styles.size}>Size {line.size}</span>
-                  <div className={styles.actions}>
-                    {available > 0 ? (
-                      <QuantityStepper
-                        value={line.quantity}
-                        max={Math.min(MAX_PER_LINE, available)}
-                        label={`${product.name}, size ${line.size}`}
-                        onChange={(q) => cart.setQuantity(line.productId, line.size, q)}
-                      />
-                    ) : (
-                      <span className={styles.soldOut}>Sold out in this size</span>
-                    )}
-                    <button
-                      type="button"
-                      className={styles.remove}
-                      aria-label={`Remove ${product.name}, size ${line.size}`}
-                      onClick={() => cart.remove(line.productId, line.size)}
-                    >
-                      Remove
-                    </button>
+                  <div className={styles.details}>
+                    <div className={styles.nameRow}>
+                      <span className={styles.name}>{product.name}</span>
+                      <span className={styles.price}>
+                        {formatNaira(product.priceKobo * line.quantity)}
+                      </span>
+                    </div>
+                    <span className={styles.size}>Size {line.size}</span>
+                    <div className={styles.actions}>
+                      {available > 0 ? (
+                        <QuantityStepper
+                          value={line.quantity}
+                          max={Math.min(MAX_PER_LINE, available)}
+                          label={`${product.name}, size ${line.size}`}
+                          onChange={(q) => cart.setQuantity(line.productId, line.size, q)}
+                        />
+                      ) : (
+                        <span className={styles.soldOut}>Sold out in this size</span>
+                      )}
+                      <button
+                        type="button"
+                        className={styles.remove}
+                        aria-label={`Remove ${product.name}, size ${line.size}`}
+                        onClick={() => cart.remove(line.productId, line.size)}
+                      >
+                        Remove
+                      </button>
+                    </div>
                   </div>
                 </div>
+              ))}
+            </div>
+
+            <Link to="/shirts" className={styles.keepShopping}>
+              Keep shopping
+            </Link>
+          </div>
+
+          <div className={styles.aside}>
+            <div className={styles.summary}>
+              <div className={styles.summaryRow}>
+                <span>Subtotal</span>
+                <span>{formatNaira(subtotal)}</span>
               </div>
-            ))}
-          </div>
-
-          <Link to="/shirts" className={styles.keepShopping}>
-            Keep shopping
-          </Link>
-
-          <div className={styles.summary}>
-            <div className={styles.summaryRow}>
-              <span>Subtotal</span>
-              <span>{formatNaira(subtotal)}</span>
+              <div className={styles.summaryRow}>
+                <span>Delivery to your hostel room</span>
+                <span>₦500</span>
+              </div>
             </div>
-            <div className={styles.summaryRow}>
-              <span>Delivery to your hostel room</span>
-              <span>₦500</span>
+
+            {hasSoldOut && (
+              <p className={styles.soldOutNotice} role="status">
+                Remove sold out shirts to check out.
+              </p>
+            )}
+
+            <div className={styles.totalBar}>
+              <div className={styles.totalInfo}>
+                <span className={styles.totalLabel}>Total</span>
+                <span className={styles.totalValue}>
+                  {formatNaira(subtotal + DELIVERY_FEE_KOBO)}
+                </span>
+              </div>
+              <button
+                type="button"
+                className={`${buttons.primary} ${styles.checkout}`}
+                disabled={buyable.length === 0 || hasSoldOut}
+                onClick={() => navigate('/checkout')}
+              >
+                Checkout
+              </button>
             </div>
           </div>
-
-          {hasSoldOut && (
-            <p className={styles.soldOutNotice} role="status">
-              Remove sold out shirts to check out.
-            </p>
-          )}
-
-          <div className={styles.totalBar}>
-            <div className={styles.totalInfo}>
-              <span className={styles.totalLabel}>Total</span>
-              <span className={styles.totalValue}>{formatNaira(subtotal + DELIVERY_FEE_KOBO)}</span>
-            </div>
-            <button
-              type="button"
-              className={`${buttons.primary} ${styles.checkout}`}
-              disabled={buyable.length === 0 || hasSoldOut}
-              onClick={() => navigate('/checkout')}
-            >
-              Checkout
-            </button>
-          </div>
-        </>
+        </div>
       )}
     </Page>
   );

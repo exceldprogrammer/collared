@@ -30,7 +30,7 @@ export default function AdminLogin() {
   }
 
   return (
-    <Page>
+    <Page size="framed">
       <main className={styles.main} style={{ paddingTop: 56 }}>
         <h1 className={styles.title}>Admin login</h1>
         <form className={styles.form} onSubmit={submit}>

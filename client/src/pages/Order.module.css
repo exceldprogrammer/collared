@@ -80,3 +80,9 @@
 .homeButton {
   margin-top: 24px;
 }
+
+@media (min-width: 768px) {
+  .content {
+    padding: 96px 32px 48px;
+  }
+}

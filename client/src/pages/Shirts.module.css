@@ -35,3 +35,26 @@
 .grid {
   margin: 20px 20px 32px;
 }
+
+@media (min-width: 768px) {
+  .top {
+    padding: 20px calc(var(--pad) - 8px) 0;
+  }
+
+  .titleRow {
+    margin: 20px var(--pad) 0;
+  }
+
+  .title {
+    font-size: clamp(64px, 8vw, 104px);
+    line-height: 0.95;
+  }
+
+  .count {
+    font-size: 17px;
+  }
+
+  .grid {
+    margin: 40px var(--pad) 72px;
+  }
+}

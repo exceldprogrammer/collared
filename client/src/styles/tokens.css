@@ -27,6 +27,12 @@
   --shadow-color: 61 15 36;
   --shadow-card: 0 10px 30px -14px rgb(var(--shadow-color) / 0.35);
 
+  /* Layout: side gutter grows with the screen; content caps at --max and centres.
+     --pad is for padding-inline/margin-inline only (its % is the container's width). */
+  --gutter: clamp(20px, 5vw, 72px);
+  --max: 1360px;
+  --pad: max(var(--gutter), calc((100% - var(--max)) / 2));
+
   --font-display: 'Big Shoulders', sans-serif; /* weights 800, 900 */
   --font-body: 'Familjen Grotesk', sans-serif; /* weights 400, 500, 600, 700 */
 }

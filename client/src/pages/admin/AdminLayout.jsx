@@ -8,7 +8,7 @@ export function AdminLayout({ children }) {
   const { logout } = useAdmin();
   const navigate = useNavigate();
   return (
-    <Page>
+    <Page size="framed">
       <header className={styles.bar}>
         <span className={styles.brand}>
           <img src="/logo-mark.png" alt="" width="32" height="32" className={styles.brandBadge} />

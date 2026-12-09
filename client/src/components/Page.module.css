@@ -1,6 +1,5 @@
 .page {
   width: 100%;
-  max-width: 480px;
   min-height: 100vh;
   min-height: 100dvh;
   margin: 0 auto;
@@ -12,8 +11,16 @@
   flex-direction: column;
 }
 
+.narrow {
+  max-width: 680px;
+}
+
+.framed {
+  max-width: 480px;
+}
+
 @media (min-width: 520px) {
-  .page {
+  .framed {
     box-shadow:
       0 0 0 1px var(--rule),
       0 30px 80px -40px rgb(var(--shadow-color) / 0.45);
