@@ -11,10 +11,11 @@ import { BackButton } from '../components/BackButton.jsx';
 import { BottomBar } from '../components/BottomBar.jsx';
 import { Status } from '../components/Status.jsx';
 import buttons from '../components/Buttons.module.css';
+import { APP_LABELS } from '../lib/orderMessages.js';
 import { useDocumentTitle } from '../lib/useDocumentTitle.js';
 import styles from './Checkout.module.css';
 
-const FIELD_ORDER = ['name', 'phone', 'snapchat', 'email', 'hostel', 'room'];
+const FIELD_ORDER = ['name', 'phone', 'contactHandle', 'email', 'hostel', 'room'];
 
 export default function Checkout() {
   const { cart, rows, loading, error } = useCartProducts();
@@ -48,7 +49,8 @@ function CheckoutForm({ rows, hostels }) {
   const [values, setValues] = useState({
     name: '',
     phone: '',
-    snapchat: '',
+    contactApp: 'whatsapp',
+    contactHandle: '',
     email: '',
     hostel: '',
     room: '',
@@ -68,15 +70,23 @@ function CheckoutForm({ rows, hostels }) {
     setValues((v) => ({ ...v, [field]: value }));
     // Once a field has shown an error, re-check it as the customer types.
     if (errors[field]) {
-      setErrors((er) => ({ ...er, [field]: validateField(field, value, hostels) ?? undefined }));
+      setErrors((er) => ({
+        ...er,
+        [field]: validateField(field, value, hostels, values.contactApp) ?? undefined,
+      }));
     }
+  };
+
+  const chooseApp = (contactApp) => {
+    setValues((v) => ({ ...v, contactApp, contactHandle: '' }));
+    setErrors((er) => ({ ...er, contactHandle: undefined }));
   };
 
   const blur = (field) => () => {
     if (!values[field]) return; // don't nag about empty fields until they submit
     setErrors((er) => ({
       ...er,
-      [field]: validateField(field, values[field], hostels) ?? undefined,
+      [field]: validateField(field, values[field], hostels, values.contactApp) ?? undefined,
     }));
   };
 
@@ -189,18 +199,46 @@ function CheckoutForm({ rows, hostels }) {
               'phone',
               'Phone number',
               { type: 'tel', placeholder: '080 1234 5678', autoComplete: 'tel', maxLength: 20 },
-              'We contact you on this number about your payment and delivery.',
+              'We call this number when we bring your order.',
             )}
           </label>
-          <label className={styles.label}>
-            Snapchat username (optional)
-            {field(
-              'snapchat',
-              'Snapchat username',
-              { type: 'text', autoCapitalize: 'none', autoCorrect: 'off', maxLength: 30 },
-              'Another way for us to reach you.',
+          <div className={styles.contact} role="radiogroup" aria-labelledby="contact-label">
+            <span id="contact-label" className={styles.contactTitle}>
+              Where should we message you?
+            </span>
+            <div className={styles.apps}>
+              {Object.entries(APP_LABELS).map(([app, label]) => (
+                <label key={app} className={styles.app}>
+                  <input
+                    type="radio"
+                    name="contactApp"
+                    value={app}
+                    checked={values.contactApp === app}
+                    onChange={() => chooseApp(app)}
+                  />
+                  {label}
+                </label>
+              ))}
+            </div>
+            {values.contactApp === 'whatsapp' ? (
+              <span className={styles.helper}>On the phone number above.</span>
+            ) : (
+              <label className={styles.label}>
+                {values.contactApp === 'telegram'
+                  ? 'Telegram username or number'
+                  : 'Snapchat username'}
+                {field('contactHandle', 'Contact name', {
+                  type: 'text',
+                  placeholder:
+                    values.contactApp === 'telegram' ? '@ada_obi or 080 1234 5678' : 'ada.obi',
+                  autoCapitalize: 'none',
+                  autoCorrect: 'off',
+                  spellCheck: false,
+                  maxLength: 40,
+                })}
+              </label>
             )}
-          </label>
+          </div>
           <label className={styles.label}>
             Email
             {field(

@@ -2,9 +2,11 @@ import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import * as api from '../../lib/adminApi.js';
 import { useAdmin } from '../../lib/adminAuth.jsx';
+import { contactText } from '../../lib/orderMessages.js';
 import { formatNaira } from '../../lib/money.js';
 import buttons from '../../components/Buttons.module.css';
 import { AdminLayout, StatusPill, formatDate } from './AdminLayout.jsx';
+import { OrderMessages } from './OrderMessages.jsx';
 import { useAdminLoader } from './useAdminLoader.js';
 import styles from './admin.module.css';
 
@@ -30,7 +32,7 @@ export default function AdminOrderDetail() {
   }
 
   return (
-    <AdminLayout>
+    <AdminLayout refresh={order?.status}>
       <Link to="/admin/orders" className={styles.muted}>
         ← All orders
       </Link>
@@ -57,7 +59,7 @@ export default function AdminOrderDetail() {
           {order.status === 'expired' && order.transferClaimedAt && (
             <p className={styles.error}>
               They say they paid, but the shirts had sold out by then. Check your account, then add
-              stock and press &quot;Money received&quot;, or refund them.
+              stock and press &quot;Confirm payment&quot;, or refund them.
             </p>
           )}
           {order.canConfirmPayment && (
@@ -73,7 +75,7 @@ export default function AdminOrderDetail() {
                   )
                 }
               >
-                Money received
+                Confirm payment
               </button>
               {order.canRejectPayment && (
                 <button
@@ -92,30 +94,16 @@ export default function AdminOrderDetail() {
               )}
             </div>
           )}
+          {order.canMarkDelivered && <OrderMessages order={order} />}
           {order.canMarkDelivered && (
             <div className={styles.choices}>
-              {order.canMarkSent && (
-                <button
-                  type="button"
-                  className={buttons.primary}
-                  disabled={busy}
-                  onClick={() =>
-                    run(
-                      `Has this order left for ${order.hostel}, room ${order.room}? We will email ${order.customerName} that it is on its way.`,
-                      api.markSent,
-                    )
-                  }
-                >
-                  Mark as sent
-                </button>
-              )}
               <button
                 type="button"
-                className={order.canMarkSent ? buttons.outline : buttons.primary}
+                className={buttons.outline}
                 disabled={busy}
                 onClick={() => run(`Mark ${order.reference} as delivered?`, api.markDelivered)}
               >
-                Mark as delivered
+                Delivered
               </button>
             </div>
           )}
@@ -135,8 +123,8 @@ export default function AdminOrderDetail() {
                   <a href={`tel:${order.phone}`}>{order.phone}</a>
                 </div>
                 <div className={styles.row}>
-                  <span>Snapchat</span>
-                  <span>{order.snapchat ?? 'Not given'}</span>
+                  <span>Message on</span>
+                  <span>{contactText(order)}</span>
                 </div>
                 <div className={styles.row}>
                   <span>Email</span>
@@ -183,10 +171,12 @@ export default function AdminOrderDetail() {
                   <span>Payment confirmed</span>
                   <span>{formatDate(order.paidAt)}</span>
                 </div>
-                <div className={styles.row}>
-                  <span>Sent</span>
-                  <span>{formatDate(order.sentAt)}</span>
-                </div>
+                {order.sentAt && (
+                  <div className={styles.row}>
+                    <span>Sent</span>
+                    <span>{formatDate(order.sentAt)}</span>
+                  </div>
+                )}
                 <div className={styles.row}>
                   <span>Delivered</span>
                   <span>{formatDate(order.deliveredAt)}</span>

@@ -1,5 +1,6 @@
 import { Link, useParams } from 'react-router-dom';
 import { getCustomer } from '../../lib/adminApi.js';
+import { contactText } from '../../lib/orderMessages.js';
 import { formatNaira } from '../../lib/money.js';
 import { AdminLayout } from './AdminLayout.jsx';
 import { OrderList } from './OrderList.jsx';
@@ -26,12 +27,10 @@ export default function AdminCustomerDetail() {
               <span>Phone</span>
               <a href={`tel:${c.phone}`}>{c.phone}</a>
             </div>
-            {c.snapchat && (
-              <div className={styles.row}>
-                <span>Snapchat</span>
-                <span>{c.snapchat}</span>
-              </div>
-            )}
+            <div className={styles.row}>
+              <span>Message on</span>
+              <span>{contactText(c)}</span>
+            </div>
             <div className={styles.row}>
               <span>Email</span>
               <a href={`mailto:${c.email}`} style={{ overflowWrap: 'anywhere' }}>

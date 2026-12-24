@@ -80,16 +80,17 @@ export async function createPendingOrder(pool, { customer, items }) {
     const reference = newReference();
 
     const { rows } = await client.query(
-      `INSERT INTO orders (reference, status, customer_name, phone, snapchat, email, hostel, room,
+      `INSERT INTO orders (reference, status, customer_name, phone, contact_app, contact_handle, email, hostel, room,
                            subtotal_kobo, delivery_kobo, total_kobo, expires_at)
-       VALUES ($1, 'pending_payment', $2, $3, $4, $5, $6, $7, $8, $9, $10,
-               now() + make_interval(mins => $11))
+       VALUES ($1, 'pending_payment', $2, $3, $4, $5, $6, $7, $8, $9, $10, $11,
+               now() + make_interval(mins => $12))
        RETURNING id`,
       [
         reference,
         customer.name,
         customer.phone,
-        customer.snapchat,
+        customer.contactApp,
+        customer.contactHandle,
         customer.email,
         customer.hostel,
         customer.room,
@@ -328,8 +329,8 @@ export async function applyVerifiedPayment(pool, { reference, eventId, payment, 
 /** Only what the confirmation page needs. Looked up by the unguessable reference. */
 export async function getOrderForConfirmation(pool, reference) {
   const { rows } = await pool.query(
-    `SELECT id, reference, status, phone, hostel, room, subtotal_kobo, delivery_kobo, total_kobo,
-            transfer_claimed_at
+    `SELECT id, reference, status, phone, contact_app, hostel, room, subtotal_kobo,
+            delivery_kobo, total_kobo, transfer_claimed_at
        FROM orders WHERE reference = $1`,
     [reference],
   );
@@ -341,6 +342,7 @@ export async function getOrderForConfirmation(pool, reference) {
     status: o.status,
     transferClaimed: o.transfer_claimed_at !== null,
     phone: o.phone,
+    contactApp: o.contact_app,
     hostel: o.hostel,
     room: o.room,
     subtotalKobo: o.subtotal_kobo,

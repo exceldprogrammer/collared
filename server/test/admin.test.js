@@ -324,6 +324,28 @@ describe.skipIf(!TEST_DB)('admin', () => {
     await as(request(app).delete(`/api/admin/products/${id}/images/${a}`)).expect(404);
   });
 
+  it('counts and lists first the payments waiting to be confirmed', async () => {
+    const id = await addProduct(pool, { slug: 'waiting', stock: { M: 9 } });
+    const refs = [];
+    for (let i = 0; i < 3; i += 1) {
+      const res = await request(app)
+        .post('/api/orders')
+        .send({ customer, items: [{ productId: id, size: 'M', quantity: 1 }] })
+        .expect(201);
+      refs.push(res.body.reference);
+    }
+    const setStatus = (ref, status) =>
+      pool.query('UPDATE orders SET status = $2 WHERE reference = $1', [ref, status]);
+    await setStatus(refs[0], 'transfer_claimed');
+    await setStatus(refs[1], 'paid');
+
+    await request(app).get('/api/admin/orders/waiting').expect(401);
+    const count = await as(request(app).get('/api/admin/orders/waiting')).expect(200);
+    expect(count.body).toEqual({ toConfirm: 1, toDeliver: 1 });
+    const list = await as(request(app).get('/api/admin/orders')).expect(200);
+    expect(list.body.orders.map((o) => o.reference)).toEqual([refs[0], refs[2], refs[1]]);
+  });
+
   it('lists orders newest first, filters by status, and marks paid orders delivered', async () => {
     const id = await addProduct(pool, { slug: 'o', priceKobo: 850000, stock: { M: 5 } });
     const place = async () =>

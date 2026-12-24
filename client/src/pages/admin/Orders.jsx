@@ -33,11 +33,13 @@ export default function AdminOrders() {
           onChange={(e) => go({ status: e.target.value, page: 1 })}
         >
           <option value="">All orders</option>
-          {Object.entries(STATUS_LABELS).map(([value, label]) => (
-            <option key={value} value={value}>
-              {label}
-            </option>
-          ))}
+          {Object.entries(STATUS_LABELS)
+            .filter(([value]) => value !== 'sent')
+            .map(([value, label]) => (
+              <option key={value} value={value}>
+                {label}
+              </option>
+            ))}
         </select>
       </label>
 

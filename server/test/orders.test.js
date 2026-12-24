@@ -69,18 +69,40 @@ describe.skipIf(!TEST_DB)('checkout and payments', () => {
     expect(await sizeRow(pool, id, 'M')).toEqual({ stock: 5, reserved: 2 });
   });
 
-  it('keeps an optional Snapchat username and refuses a bad one', async () => {
-    const id = await addProduct(pool, { slug: 'snap', stock: { M: 5 } });
+  it('keeps where the customer wants to be messaged, and refuses a bad name', async () => {
+    const id = await addProduct(pool, { slug: 'contact', stock: { M: 9 } });
     const items = [{ productId: id, size: 'M', quantity: 1 }];
-    const snap = async (snapchat) => {
-      const res = await order(items, { ...customer, snapchat }).expect(201);
-      return (await orderRow(res.body.reference)).snapchat;
+    const saved = async (contact) => {
+      const res = await order(items, { ...customer, ...contact }).expect(201);
+      const row = await orderRow(res.body.reference);
+      return [row.contact_app, row.contact_handle];
     };
-    expect(await snap(' @Ada_01 ')).toBe('ada_01');
-    expect(await snap('')).toBeNull();
-    expect(await snap(undefined)).toBeNull();
-    const bad = await order(items, { ...customer, snapchat: 'two words' }).expect(400);
-    expect(Object.keys(bad.body.fields)).toEqual(['snapchat']);
+    expect(await saved({})).toEqual(['whatsapp', null]);
+    // A handle left over from another choice is dropped.
+    expect(await saved({ contactApp: 'whatsapp', contactHandle: 'x y' })).toEqual([
+      'whatsapp',
+      null,
+    ]);
+    expect(await saved({ contactApp: 'telegram', contactHandle: ' @Ada_Obi ' })).toEqual([
+      'telegram',
+      'ada_obi',
+    ]);
+    expect(await saved({ contactApp: 'telegram', contactHandle: '+234 801 234 5678' })).toEqual([
+      'telegram',
+      '08012345678',
+    ]);
+    expect(await saved({ contactApp: 'snapchat', contactHandle: 'ada.obi' })).toEqual([
+      'snapchat',
+      'ada.obi',
+    ]);
+    for (const contact of [
+      { contactApp: 'telegram' },
+      { contactApp: 'snapchat', contactHandle: 'two words' },
+    ]) {
+      const bad = await order(items, { ...customer, ...contact }).expect(400);
+      expect(Object.keys(bad.body.fields)).toEqual(['contactHandle']);
+    }
+    await order(items, { ...customer, contactApp: 'fax' }).expect(400);
   });
 
   it('normalises +234 phone numbers and rejects bad input with plain messages', async () => {
@@ -235,6 +257,7 @@ describe.skipIf(!TEST_DB)('checkout and payments', () => {
     const res = await request(app).get(`/api/orders/${body.reference}`).expect(200);
     expect(Object.keys(res.body.order).sort()).toEqual(
       [
+        'contactApp',
         'deliveryKobo',
         'hostel',
         'items',

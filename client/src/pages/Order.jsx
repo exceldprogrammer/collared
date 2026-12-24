@@ -6,6 +6,8 @@ import { formatNaira } from '../lib/money.js';
 import { DELIVERY_TIME, WHATSAPP_URL, LAST_ORDER_KEY } from '../lib/config.js';
 import { Page } from '../components/Page.jsx';
 import { ChatIcon } from '../components/Icons.jsx';
+import { CopyButton } from '../components/CopyButton.jsx';
+import { APP_LABELS } from '../lib/orderMessages.js';
 import { Status } from '../components/Status.jsx';
 import buttons from '../components/Buttons.module.css';
 import { useDocumentTitle } from '../lib/useDocumentTitle.js';
@@ -170,24 +172,6 @@ function ClaimButton({ reference, onClaimed, className = buttons.primary }) {
   );
 }
 
-function CopyButton({ text, label }) {
-  const [copied, setCopied] = useState(false);
-  async function copy() {
-    try {
-      await navigator.clipboard.writeText(text);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
-    } catch {
-      // Copying is blocked in this browser: the number is on screen to type or select.
-    }
-  }
-  return (
-    <button type="button" className={styles.copy} onClick={copy} aria-label={`Copy ${label}`}>
-      <span aria-live="polite">{copied ? 'Copied' : 'Copy'}</span>
-    </button>
-  );
-}
-
 function Transfer({ order, onClaimed }) {
   const { bankName, accountNumber, accountName } = order.transfer;
   return (
@@ -204,7 +188,11 @@ function Transfer({ order, onClaimed }) {
             <div className={styles.accountRow}>
               <dt>Account number</dt>
               <dd className={styles.accountNumber}>{accountNumber}</dd>
-              <CopyButton text={accountNumber} label="account number" />
+              <CopyButton
+                text={accountNumber}
+                label="Copy account number"
+                className={styles.copy}
+              />
             </div>
             <div className={styles.accountRow}>
               <dt>Bank</dt>
@@ -217,7 +205,11 @@ function Transfer({ order, onClaimed }) {
             <div className={styles.accountRow}>
               <dt>Amount</dt>
               <dd>{formatNaira(order.totalKobo)}</dd>
-              <CopyButton text={String(order.totalKobo / 100)} label="amount" />
+              <CopyButton
+                text={String(order.totalKobo / 100)}
+                label="Copy amount"
+                className={styles.copy}
+              />
             </div>
           </dl>
 
@@ -242,8 +234,8 @@ function Checking({ order }) {
         <h1 className={styles.title}>We&apos;re confirming your details</h1>
         <p className={styles.text} role="status">
           Thank you. We&apos;re checking that {formatNaira(order.totalKobo)} came from an account in
-          the name you gave us. We&apos;ll get back to you on {order.phone}, then bring your order
-          in {DELIVERY_TIME}.
+          the name you gave us. We&apos;ll message you on{' '}
+          {APP_LABELS[order.contactApp] ?? 'WhatsApp'}, then bring your order in {DELIVERY_TIME}.
         </p>
         <OrderSummary order={order} />
         <WhatsAppButton />

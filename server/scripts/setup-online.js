@@ -3,6 +3,11 @@
 // the admin login. Safe to run again: anything already online is left as it is.
 // Orders and customers are never copied.
 // Usage: npm run setup-online --workspace server
+//        npm run setup-online --workspace server -- black-shirt white-shirt
+//          (only these shirts: adds new ones, and gives ones already online the
+//          photos they have here; their price and stock online are not changed)
+//        npm run setup-online --workspace server -- --tables-only
+//          (after an update that changes the database: touches no shirts)
 import { spawnSync } from 'node:child_process';
 import readline from 'node:readline/promises';
 import { fileURLToPath } from 'node:url';
@@ -32,9 +37,31 @@ async function askForUrl() {
   return text.replace('-pooler.', '.');
 }
 
-async function copyShirts(from, to) {
-  const { rows: shirts } = await from.query('SELECT * FROM products WHERE is_active ORDER BY id');
+/** This computer's shirts to copy: the named ones, or all that show in the shop. */
+async function shirtsToCopy(from, slugs) {
+  if (slugs.length === 0) {
+    return (await from.query('SELECT * FROM products WHERE is_active ORDER BY id')).rows;
+  }
+  const { rows } = await from.query('SELECT * FROM products WHERE slug = ANY($1) ORDER BY id', [
+    slugs,
+  ]);
+  const missing = slugs.filter((slug) => !rows.some((s) => s.slug === slug));
+  if (missing.length > 0) throw new Error(`Not in this computer’s shop: ${missing.join(', ')}`);
+  return rows;
+}
+
+async function addPhotos(client, productId, images) {
+  for (const i of images) {
+    await client.query(
+      `INSERT INTO product_images (product_id, url, public_id, position) VALUES ($1, $2, $3, $4)`,
+      [productId, i.url, i.public_id, i.position],
+    );
+  }
+}
+
+async function copyShirts(from, to, shirts, updatePhotos) {
   let copied = 0;
+  let updated = 0;
   for (const s of shirts) {
     const [images, sizes] = await Promise.all([
       from.query('SELECT * FROM product_images WHERE product_id = $1 ORDER BY id', [s.id]),
@@ -47,13 +74,16 @@ async function copyShirts(from, to) {
          ON CONFLICT (slug) DO NOTHING RETURNING id`,
         [s.slug, s.name, s.description, s.price_kobo, s.is_new, s.sold_out, s.created_at],
       );
-      if (!rows[0]) return; // already online
-      for (const i of images.rows) {
-        await client.query(
-          `INSERT INTO product_images (product_id, url, public_id, position) VALUES ($1, $2, $3, $4)`,
-          [rows[0].id, i.url, i.public_id, i.position],
-        );
+      if (!rows[0]) {
+        // Already online: at most its photos change.
+        if (!updatePhotos || images.rows.length === 0) return;
+        const online = await client.query('SELECT id FROM products WHERE slug = $1', [s.slug]);
+        await client.query('DELETE FROM product_images WHERE product_id = $1', [online.rows[0].id]);
+        await addPhotos(client, online.rows[0].id, images.rows);
+        updated += 1;
+        return;
       }
+      await addPhotos(client, rows[0].id, images.rows);
       for (const z of sizes.rows) {
         await client.query(
           `INSERT INTO product_sizes (product_id, size, stock, chest_cm, length_cm)
@@ -64,7 +94,11 @@ async function copyShirts(from, to) {
       copied += 1;
     });
   }
-  console.log(`Copied ${copied} of ${shirts.length} shirts (the rest were already online).`);
+  console.log(
+    updatePhotos
+      ? `Added ${copied} new shirts, and changed the photos of ${updated}.`
+      : `Copied ${copied} of ${shirts.length} shirts (the rest were already online).`,
+  );
 }
 
 const pools = [];
@@ -75,21 +109,28 @@ try {
       'DATABASE_URL should be this computer’s database. Close and reopen the terminal.',
     );
   }
+  const from = createPool(here);
+  pools.push(from);
+  const tablesOnly = process.argv.includes('--tables-only');
+  const slugs = process.argv.slice(2).filter((a) => a !== '--tables-only');
+  const shirts = await shirtsToCopy(from, slugs);
   const online = await askForUrl();
   if (online === here) throw new Error('That is this computer’s own database, not the online one.');
 
   console.log('\n1. Creating the tables');
   run('migrate.js', online);
 
-  console.log('\n2. Copying your shirts');
-  const [from, to] = [createPool(here), createPool(online)];
-  pools.push(from, to);
-  await copyShirts(from, to);
+  if (!tablesOnly) {
+    console.log('\n2. Copying your shirts');
+    const to = createPool(online);
+    pools.push(to);
+    await copyShirts(from, to, shirts, slugs.length > 0);
 
-  console.log('\n3. Creating your admin login');
-  const { rows } = await to.query('SELECT 1 FROM admins');
-  if (rows[0]) console.log('There is one already.');
-  else run('create-admin.js', online);
+    console.log('\n3. Creating your admin login');
+    const { rows } = await to.query('SELECT 1 FROM admins');
+    if (rows[0]) console.log('There is one already.');
+    else run('create-admin.js', online);
+  }
 
   console.log('\nDone. The online database is ready.');
 } catch (err) {

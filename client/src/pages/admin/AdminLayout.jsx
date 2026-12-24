@@ -1,5 +1,7 @@
+import { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAdmin } from '../../lib/adminAuth.jsx';
+import { countWaiting } from '../../lib/adminApi.js';
 import { Page } from '../../components/Page.jsx';
 import { ThemeToggle } from '../../components/ThemeToggle.jsx';
 import styles from './admin.module.css';
@@ -10,10 +12,42 @@ const TABS = [
   ['/admin', 'Clothes'],
 ];
 
+const COUNT_EVERY_MS = 30_000;
+let lastCount = 0; // shown at once when moving between admin pages
+
+/** Payments waiting for the owner to confirm. Checks again while the page is open. */
+function useToConfirm(refresh) {
+  const [count, setCount] = useState(lastCount);
+  useEffect(() => {
+    let stopped = false;
+    const load = () => {
+      if (document.hidden) return;
+      countWaiting().then(
+        ({ toConfirm }) => {
+          lastCount = toConfirm;
+          if (!stopped) setCount(toConfirm);
+        },
+        () => {}, // only a hint: the pages themselves report problems
+      );
+    };
+    load();
+    const timer = setInterval(load, COUNT_EVERY_MS);
+    document.addEventListener('visibilitychange', load);
+    return () => {
+      stopped = true;
+      clearInterval(timer);
+      document.removeEventListener('visibilitychange', load);
+    };
+  }, [refresh]);
+  return count;
+}
+
 // One set of markup, three layouts (see admin.module.css):
+// `refresh`: any value; when it changes, the number on the Orders tab is loaded again.
 // phone: tabs at the bottom, tablet: tabs in the top bar, laptop: a sidebar.
-export function AdminLayout({ children }) {
+export function AdminLayout({ children, refresh }) {
   const { logout } = useAdmin();
+  const toConfirm = useToConfirm(refresh);
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const current = TABS.find(([to]) => pathname.startsWith(to))[0];
@@ -29,6 +63,12 @@ export function AdminLayout({ children }) {
             {TABS.map(([to, label]) => (
               <Link key={to} to={to} aria-current={to === current ? 'page' : undefined}>
                 {label}
+                {to === '/admin/orders' && toConfirm > 0 && (
+                  <span className={styles.count}>
+                    {toConfirm}
+                    <span className="visually-hidden"> to confirm</span>
+                  </span>
+                )}
               </Link>
             ))}
           </nav>
@@ -55,7 +95,7 @@ export function AdminLayout({ children }) {
 export const STATUS_LABELS = Object.freeze({
   transfer_claimed: 'Check payment',
   pending_payment: 'Awaiting payment',
-  paid: 'Paid, to send',
+  paid: 'Paid, to deliver',
   sent: 'Sent',
   delivered: 'Delivered',
   cancelled: 'Cancelled',

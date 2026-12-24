@@ -3,7 +3,13 @@ import { z } from 'zod';
 import { validate } from '../../middleware/validate.js';
 import { ORDER_STATUSES } from '../../config/constants.js';
 import { confirmTransfer, rejectTransfer } from '../../repos/orders.js';
-import { listOrders, getOrderForAdmin, advanceOrder, PAGE_SIZE } from '../../repos/adminOrders.js';
+import {
+  listOrders,
+  countWaiting,
+  getOrderForAdmin,
+  advanceOrder,
+  PAGE_SIZE,
+} from '../../repos/adminOrders.js';
 
 const listQuery = z.object({
   status: z.enum(ORDER_STATUSES).optional(),
@@ -14,7 +20,13 @@ const idParams = z.object({ id: z.coerce.number().int().positive().max(214748364
 export function adminOrdersRouter({ pool, notifier, log }) {
   const router = Router();
 
-  // Newest first, optional status filter.
+  // For the number on the Orders tab.
+  router.get('/waiting', async (_req, res) => {
+    res.set('Cache-Control', 'no-store');
+    res.json(await countWaiting(pool));
+  });
+
+  // Payments to check first, then newest first. Optional status filter.
   router.get('/', validate({ query: listQuery }), async (req, res) => {
     const { status, page } = req.valid.query;
     const { orders, total } = await listOrders(pool, { status, page });

@@ -30,11 +30,11 @@ How it works:
    email with their details.
 3. **Check the money is in your account.** Don't rely on a screenshot or an alert
    the customer shows you.
-4. In admin, open the order and press **Money received** (the customer gets a
+4. In admin, open the order and press **Confirm payment** (the customer gets a
    receipt) or **No money came** (the shirts go back on sale).
 
 Test it on the live site with a ₦100 shirt: order it, transfer from another
-account, check the email arrives at `OWNER_EMAIL`, then press **Money received**.
+account, check the email arrives at `OWNER_EMAIL`, then press **Confirm payment**.
 Also start an order and don't press the button: after 30 to 35 minutes it should
 show "Expired" in admin.
 
@@ -397,8 +397,8 @@ Invoke-WebRequest -Method Post -Uri "https://<your-service>.onrender.com/api/pay
 
 - **New orders:** you get an email when a customer says they have paid (bank
   transfer) or has paid (Paystack). For a transfer, check your account and press
-  "Money received" first. When the shirts leave, press
-  "Mark as sent" (the customer gets an email), then "Mark as delivered".
+  "Confirm payment" first. Then send the customer
+  the ready-made message, and press "Delivered" once they have their shirts.
 - **"ACTION NEEDED" email:** a payment arrived that couldn't be completed (it
   came after the 30-minute hold and the stock was gone, or the amount didn't
   match). Check the order in admin and in Paystack, then refund or restock and

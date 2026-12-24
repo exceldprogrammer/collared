@@ -18,13 +18,24 @@ export function toOrderRow(r) {
   };
 }
 
+/** How many orders need the owner to do something. */
+export async function countWaiting(db) {
+  const { rows } = await db.query(
+    `SELECT count(*) FILTER (WHERE status = 'transfer_claimed')::int AS to_confirm,
+            count(*) FILTER (WHERE status IN ('paid', 'sent'))::int AS to_deliver
+       FROM orders WHERE status IN ('transfer_claimed', 'paid', 'sent')`,
+  );
+  return { toConfirm: rows[0].to_confirm, toDeliver: rows[0].to_deliver };
+}
+
+/** Payments to check come first, then newest first. */
 export async function listOrders(db, { status, page }) {
   const { rows } = await db.query(
     `SELECT id, reference, status, customer_name, hostel, room, total_kobo, created_at, paid_at,
             count(*) OVER()::int AS total_count
        FROM orders
       WHERE ($1::text IS NULL OR status = $1)
-      ORDER BY created_at DESC, id DESC
+      ORDER BY (status = 'transfer_claimed') DESC, created_at DESC, id DESC
       LIMIT $2 OFFSET $3`,
     [status ?? null, PAGE_SIZE, (page - 1) * PAGE_SIZE],
   );
@@ -48,7 +59,8 @@ export async function getOrderForAdmin(db, id) {
     status: o.status,
     customerName: o.customer_name,
     phone: o.phone,
-    snapchat: o.snapchat,
+    contactApp: o.contact_app,
+    contactHandle: o.contact_handle,
     email: o.email,
     hostel: o.hostel,
     room: o.room,

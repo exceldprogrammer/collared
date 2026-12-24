@@ -13,6 +13,10 @@ const esc = (s) =>
     (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c],
   );
 
+const APPS = { whatsapp: 'WhatsApp', telegram: 'Telegram', snapchat: 'Snapchat' };
+const contactText = (order) =>
+  [APPS[order.contactApp], order.contactHandle].filter(Boolean).join(', ');
+
 function itemLines(order) {
   return order.items.map(
     (i) => `${i.name}, size ${i.size} × ${i.quantity}: ${naira(i.unitPriceKobo * i.quantity)}`,
@@ -86,7 +90,7 @@ export function transferClaimedEmail(order, { to, adminUrl, stockGone }) {
   const intro = [
     `Look for ${naira(order.totalKobo)} from "${order.name}" in your account.`,
     'If the money came from a different name, contact them before you confirm it.',
-    'Do not deliver until you have seen the money. Then open the order and press "Money received".',
+    'Do not deliver until you have seen the money. Then open the order and press "Confirm payment".',
   ];
   if (stockGone) {
     intro.push('Careful: these shirts sold out before they paid. Restock or refund the customer.');
@@ -95,7 +99,7 @@ export function transferClaimedEmail(order, { to, adminUrl, stockGone }) {
     `Amount: ${naira(order.totalKobo)}`,
     `Name on bank account: ${order.name}`,
     `Phone: ${order.phone}`,
-    ...(order.snapchat ? [`Snapchat: ${order.snapchat}`] : []),
+    `Message them on: ${contactText(order)}`,
     `Email: ${order.email}`,
     `Deliver to: ${order.hostel}, room ${order.room}`,
     ...itemLines(order),

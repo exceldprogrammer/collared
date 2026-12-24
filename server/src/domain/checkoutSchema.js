@@ -8,7 +8,7 @@ import { SIZES, MAX_QUANTITY_PER_LINE } from '../config/constants.js';
 export const MESSAGES = Object.freeze({
   name: 'Enter the name on your bank account (2 to 60 characters).',
   phone: 'Enter an 11-digit Nigerian phone number, like 08012345678',
-  snapchat: 'Enter your Snapchat username without spaces, or leave it empty.',
+  contactHandle: 'Enter the username or number we should message, without spaces.',
   email: 'Enter a valid email address, like you@example.com',
   hostel: 'Choose your hostel.',
   room: 'Enter your room number, like B204 (letters, numbers, spaces or hyphens).',
@@ -26,7 +26,17 @@ export function normalisePhone(input) {
   return /^0[789][01]\d{8}$/.test(p) ? p : null;
 }
 
-const customerSchema = z.object({
+/** Tidies a Telegram or Snapchat handle. Returns null if it can't be one. */
+export function normaliseHandle(app, input) {
+  const text = String(input ?? '').trim();
+  const phone = app === 'telegram' ? normalisePhone(text) : null;
+  if (phone) return phone;
+  const name = text.replace(/^@/, '');
+  const rule = app === 'telegram' ? /^[a-z]\w{4,31}$/i : /^[a-z][a-z0-9._-]{2,14}$/i;
+  return rule.test(name) ? name.toLowerCase() : null;
+}
+
+const customerFields = z.object({
   name: z
     .string()
     .transform((s) => s.trim().replace(/\s+/g, ' '))
@@ -45,16 +55,8 @@ const customerSchema = z.object({
       if (!p) ctx.addIssue({ code: 'custom', message: MESSAGES.phone });
       return p ?? z.NEVER;
     }),
-  // Optional. "@Ada_01" -> "ada_01"; empty -> null.
-  snapchat: z
-    .string()
-    .max(30)
-    .transform((s) => s.trim().replace(/^@/, '').toLowerCase())
-    .pipe(
-      z.union([z.literal('').transform(() => null), z.string().regex(/^[a-z][a-z0-9._-]{2,14}$/)]),
-    )
-    .nullish()
-    .transform((s) => s ?? null),
+  contactApp: z.enum(['whatsapp', 'telegram', 'snapchat']).default('whatsapp'),
+  contactHandle: z.string().max(40).nullish(), // checked below, with the app
   email: z.string().trim().toLowerCase().max(254).pipe(z.email()),
   hostel: z.string().refine((h) => HOSTELS.includes(h)),
   room: z
@@ -62,6 +64,17 @@ const customerSchema = z.object({
     .trim()
     .regex(/^[A-Za-z0-9 -]{1,10}$/)
     .transform((s) => s.toUpperCase()), // a102 -> A102, so rooms read the same everywhere
+});
+
+// WhatsApp uses the phone number, so only the other apps have a handle.
+const customerSchema = customerFields.transform((c, ctx) => {
+  if (c.contactApp === 'whatsapp') return { ...c, contactHandle: null };
+  const contactHandle = normaliseHandle(c.contactApp, c.contactHandle);
+  if (!contactHandle) {
+    ctx.addIssue({ code: 'custom', path: ['contactHandle'], message: MESSAGES.contactHandle });
+    return z.NEVER;
+  }
+  return { ...c, contactHandle };
 });
 
 const lineSchema = z.object({

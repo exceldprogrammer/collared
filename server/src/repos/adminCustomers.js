@@ -10,7 +10,7 @@ export async function listCustomers(db) {
   const { rows } = await db.query(
     `SELECT * FROM (
        SELECT DISTINCT ON (phone)
-              id, customer_name, phone, snapchat, email, hostel, room, created_at,
+              id, customer_name, phone, contact_app, contact_handle, email, hostel, room, created_at,
               count(*) OVER w::int AS orders,
               count(*) FILTER (WHERE status IN ${PAID}) OVER w::int AS paid_orders,
               COALESCE(sum(total_kobo) FILTER (WHERE status IN ${PAID}) OVER w, 0)::float8 AS paid_kobo
@@ -30,7 +30,8 @@ function toCustomer(r) {
     id: r.id,
     name: r.customer_name,
     phone: r.phone,
-    snapchat: r.snapchat,
+    contactApp: r.contact_app,
+    contactHandle: r.contact_handle,
     email: r.email,
     hostel: r.hostel,
     room: r.room,
