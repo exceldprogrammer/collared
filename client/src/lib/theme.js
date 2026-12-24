@@ -1,21 +1,11 @@
 import { useSyncExternalStore } from 'react';
 
 // Theme lives on <html data-theme="light|dark">. public/theme-init.js sets it
-// before first paint; this module keeps it in sync with the toggle, other tabs,
-// and the device setting (until the customer picks one themselves).
+// before first paint; this module keeps it in sync with the toggle and other tabs.
+// Light is the default whatever the device is set to.
 export const THEME_KEY = 'collared-theme';
 
 const listeners = new Set();
-const darkQuery = window.matchMedia('(prefers-color-scheme: dark)');
-
-function stored() {
-  try {
-    const t = window.localStorage.getItem(THEME_KEY);
-    return t === 'light' || t === 'dark' ? t : null;
-  } catch {
-    return null;
-  }
-}
 
 function apply(theme) {
   document.documentElement.dataset.theme = theme;
@@ -35,14 +25,9 @@ export function setTheme(theme) {
   apply(theme);
 }
 
-// Device setting changes: follow it only if the customer never chose.
-darkQuery.addEventListener('change', (e) => {
-  if (!stored()) apply(e.matches ? 'dark' : 'light');
-});
-
 // Another tab toggled the theme.
 window.addEventListener('storage', (e) => {
-  if (e.key === THEME_KEY) apply(stored() ?? (darkQuery.matches ? 'dark' : 'light'));
+  if (e.key === THEME_KEY) apply(e.newValue === 'dark' ? 'dark' : 'light');
 });
 
 function subscribe(listener) {
