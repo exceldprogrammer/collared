@@ -14,6 +14,7 @@ import {
   ORIGIN,
 } from './helpers.js';
 import { createNotifier } from '../src/services/notifications.js';
+import { explain } from '../src/services/email.js';
 import { expireStaleOrders } from '../src/repos/orders.js';
 
 const log = { info() {}, warn() {}, error() {} };
@@ -121,6 +122,30 @@ describe.skipIf(!TEST_DB)('bank transfer', () => {
     await as(request(app).post(`/api/admin/orders/${id}/confirm-payment`)).expect(409);
     await as(request(app).post(`/api/admin/orders/${id}/reject-payment`)).expect(409);
     expect(await sizeRow(pool, productId, 'M')).toEqual({ stock: 1, reserved: 0 });
+  });
+
+  it('sends the owner a test email, or says why it could not', async () => {
+    await request(app).post('/api/admin/emails/test').expect(401);
+    const ok = await as(request(app).post('/api/admin/emails/test')).expect(200);
+    expect(ok.body.to).toBe('owner@example.com');
+    expect(mailer.sent.map((m) => m.to)).toEqual(['owner@example.com']);
+
+    mailer.fail = true;
+    const bad = await as(request(app).post('/api/admin/emails/test')).expect(502);
+    expect(bad.body.error).toContain('could not be sent');
+  });
+
+  it('names the setting to fix from the reason Resend gives', () => {
+    expect(explain('validation_error: API key is invalid')).toContain('RESEND_API_KEY');
+    expect(
+      explain(
+        'validation_error: You can only send testing emails to your own email address (a@b.c). To send emails to other recipients, please verify a domain',
+      ),
+    ).toContain('OWNER_EMAIL');
+    expect(explain('validation_error: The gmail.com domain is not verified.')).toContain(
+      'EMAIL_FROM',
+    );
+    expect(explain('validation_error: Invalid `from` field.')).toContain('EMAIL_FROM');
   });
 
   it('sent sits between paid and delivered, and emails the customer once', async () => {

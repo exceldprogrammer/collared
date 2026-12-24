@@ -3,6 +3,7 @@ import { requireAdmin, SESSION_COOKIE, sessionCookieOptions } from '../../middle
 import { deleteSession } from '../../repos/admins.js';
 import { adminProductsRouter } from './products.js';
 import { adminOrdersRouter } from './orders.js';
+import { adminEmailsRouter } from './emails.js';
 import { adminCustomersRouter } from './customers.js';
 
 /**
@@ -30,6 +31,7 @@ export function adminRouter({ pool, images, clientOrigin, notifier, log }) {
   router.use('/products', adminProductsRouter({ pool, images, log }));
   router.use('/orders', adminOrdersRouter({ pool, notifier, log }));
   router.use('/customers', adminCustomersRouter({ pool }));
+  router.use('/emails', adminEmailsRouter({ notifier, log }));
 
   return router;
 }

@@ -170,6 +170,18 @@ export function createNotifier({ pool, mailer, ownerAddress, adminUrl, log }) {
       }
     },
 
+    /** Unlike the others this throws, so admin can show what went wrong. */
+    async sendTest() {
+      const intro = ['Order emails from your shop are working. There is nothing to do.'];
+      await mailer.send({
+        to: ownerAddress,
+        subject: 'Test email from Collared',
+        text: intro[0],
+        html: htmlPage('It works', intro, ['Sent from the admin page.']),
+      });
+      return { to: ownerAddress };
+    },
+
     /** Alerts the owner to a paid order that needs a manual refund or restock. */
     async needsAttention(reference, reason) {
       await safeSend(`attention notice for ${reference}`, {
@@ -192,4 +204,7 @@ export const noopNotifier = Object.freeze({
   async transferConfirmed() {},
   async orderSent() {},
   async needsAttention() {},
+  async sendTest() {
+    throw new Error('Email is not set up');
+  },
 });
