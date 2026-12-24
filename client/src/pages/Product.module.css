@@ -13,7 +13,7 @@
 
 .imageArea {
   position: relative;
-  height: 400px;
+  aspect-ratio: 4 / 5;
   flex: none;
   overflow: hidden;
   background: var(--blush);
@@ -85,12 +85,13 @@
 .name {
   margin: 0;
   font-family: var(--font-display);
-  font-weight: 800;
-  font-size: 36px;
-  line-height: 38px;
+  font-weight: 500;
+  font-size: 30px;
+  line-height: 36px;
 }
 
 .price {
+  color: var(--rose-text);
   font-size: 20px;
   font-weight: 700;
   white-space: nowrap;
@@ -136,6 +137,16 @@
   align-items: center;
   gap: 10px;
   font-size: 14px;
+}
+
+.notForSale {
+  padding: 20px;
+  font-size: 16px;
+  line-height: 24px;
+}
+
+.notForSale p {
+  margin: 0 0 14px;
 }
 
 .barInfo {
@@ -216,17 +227,7 @@
 
   .imageArea {
     height: min(620px, 62vh);
-  }
-
-  /* Shirt drawing scales with the photo area, as in the phone design. */
-  .imageArea > svg {
-    width: auto;
-    height: 70%;
-    aspect-ratio: 1;
-  }
-
-  .imageArea > svg path {
-    stroke-width: 0.6;
+    aspect-ratio: auto;
   }
 
   .overlay {
@@ -261,8 +262,8 @@
   }
 
   .name {
-    font-size: 52px;
-    line-height: 54px;
+    font-size: 40px;
+    line-height: 46px;
   }
 
   .price {
@@ -306,7 +307,7 @@
 
   .imageArea {
     height: min(740px, calc(100vh - 140px));
-    border-radius: 20px;
+    border-radius: 8px;
   }
 
   .overlay {
@@ -346,8 +347,8 @@
   }
 
   .name {
-    font-size: clamp(56px, 5vw, 76px);
-    line-height: 0.95;
+    font-size: clamp(42px, 3.6vw, 56px);
+    line-height: 1.1;
   }
 
   .price {

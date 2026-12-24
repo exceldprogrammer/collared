@@ -1,5 +1,6 @@
-// Development-only seed: three clearly fake sample shirts. Safe to re-run
-// (upserts by slug). Refuses to run in production.
+// Development-only seed: one shirt in each colour, with a sample price and stock.
+// Safe to re-run: shirts that already exist are left exactly as they are.
+// Refuses to run in production.
 import { dbEnv } from '../config/dbEnv.js';
 import { createPool, withTransaction } from './pool.js';
 
@@ -16,32 +17,27 @@ const SIZE_CHART = {
   XXL: { chest: 120, length: 78 },
 };
 
-const shirts = [
-  {
-    slug: 'sample-shirt-1',
-    name: 'Sample Shirt 1',
-    description: 'Sample description for local development. Not a real product.',
-    priceKobo: 8500_00,
-    isNew: true,
-    stock: { S: 5, M: 8, L: 6, XL: 3, XXL: 0 },
-  },
-  {
-    slug: 'sample-shirt-2',
-    name: 'Sample Shirt 2',
-    description: 'Sample description for local development. Not a real product.',
-    priceKobo: 7000_00,
-    isNew: false,
-    stock: { S: 2, M: 4, L: 4, XL: 2, XXL: 1 },
-  },
-  {
-    slug: 'sample-shirt-3',
-    name: 'Sample Shirt 3',
-    description: 'Sample description for local development. Not a real product.',
-    priceKobo: 9500_00,
-    isNew: false,
-    stock: { S: 0, M: 3, L: 5, XL: 5, XXL: 2 },
-  },
+const COLOURS = [
+  'Wine',
+  'Black',
+  'Pink Thick Stripe',
+  'Pink Thin Stripe',
+  'Pink',
+  'Dark Blue',
+  'Grey',
+  'Blue Thick Stripe',
+  'Blue Thin Stripe',
+  'Blue',
+  'White',
 ];
+
+const shirts = COLOURS.map((colour) => ({
+  slug: `${colour.toLowerCase().replaceAll(' ', '-')}-shirt`,
+  name: `${colour} Shirt`,
+  description: 'Long-sleeve shirt that buttons up the front.',
+  priceKobo: 8500_00,
+  stock: { S: 5, M: 5, L: 5, XL: 5, XXL: 5 },
+}));
 
 const pool = createPool(dbEnv.DATABASE_URL);
 
@@ -50,29 +46,24 @@ try {
     for (const s of shirts) {
       const { rows } = await client.query(
         `INSERT INTO products (slug, name, description, price_kobo, is_new, is_active)
-         VALUES ($1, $2, $3, $4, $5, TRUE)
-         ON CONFLICT (slug) DO UPDATE
-           SET name = EXCLUDED.name, description = EXCLUDED.description,
-               price_kobo = EXCLUDED.price_kobo, is_new = EXCLUDED.is_new,
-               is_active = TRUE, updated_at = now()
+         VALUES ($1, $2, $3, $4, FALSE, TRUE)
+         ON CONFLICT (slug) DO NOTHING
          RETURNING id`,
-        [s.slug, s.name, s.description, s.priceKobo, s.isNew],
+        [s.slug, s.name, s.description, s.priceKobo],
       );
+      if (!rows[0]) continue; // already there
       const productId = rows[0].id;
 
       for (const [size, stock] of Object.entries(s.stock)) {
         await client.query(
           `INSERT INTO product_sizes (product_id, size, stock, reserved, chest_cm, length_cm)
-           VALUES ($1, $2, $3, 0, $4, $5)
-           ON CONFLICT (product_id, size) DO UPDATE
-             SET stock = EXCLUDED.stock, reserved = 0,
-                 chest_cm = EXCLUDED.chest_cm, length_cm = EXCLUDED.length_cm`,
+           VALUES ($1, $2, $3, 0, $4, $5)`,
           [productId, size, stock, SIZE_CHART[size].chest, SIZE_CHART[size].length],
         );
       }
     }
   });
-  console.log(`Seeded ${shirts.length} sample shirts.`);
+  console.log(`Checked ${shirts.length} shirts (existing ones were left alone).`);
 } finally {
   await pool.end();
 }

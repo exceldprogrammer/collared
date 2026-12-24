@@ -69,6 +69,20 @@ describe.skipIf(!TEST_DB)('checkout and payments', () => {
     expect(await sizeRow(pool, id, 'M')).toEqual({ stock: 5, reserved: 2 });
   });
 
+  it('keeps an optional Snapchat username and refuses a bad one', async () => {
+    const id = await addProduct(pool, { slug: 'snap', stock: { M: 5 } });
+    const items = [{ productId: id, size: 'M', quantity: 1 }];
+    const snap = async (snapchat) => {
+      const res = await order(items, { ...customer, snapchat }).expect(201);
+      return (await orderRow(res.body.reference)).snapchat;
+    };
+    expect(await snap(' @Ada_01 ')).toBe('ada_01');
+    expect(await snap('')).toBeNull();
+    expect(await snap(undefined)).toBeNull();
+    const bad = await order(items, { ...customer, snapchat: 'two words' }).expect(400);
+    expect(Object.keys(bad.body.fields)).toEqual(['snapchat']);
+  });
+
   it('normalises +234 phone numbers and rejects bad input with plain messages', async () => {
     const id = await addProduct(pool, { slug: 'a', stock: { M: 5 } });
     const ok = await order([{ productId: id, size: 'M', quantity: 1 }], {
@@ -230,6 +244,7 @@ describe.skipIf(!TEST_DB)('checkout and payments', () => {
         'status',
         'subtotalKobo',
         'totalKobo',
+        'transferClaimed',
       ].sort(),
     );
     expect(res.body.order.status).toBe('pending_payment');

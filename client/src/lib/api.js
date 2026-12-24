@@ -38,6 +38,17 @@ export async function createOrder(payload) {
   return { status: res.status, body };
 }
 
+/** The customer pressed "I've transferred the money". Throws with a message to show. */
+export async function reportTransfer(reference) {
+  const res = await fetch(`/api/orders/${encodeURIComponent(reference)}/transferred`, {
+    method: 'POST',
+    headers: { Accept: 'application/json' },
+  });
+  if (res.ok) return;
+  const body = await res.json().catch(() => ({}));
+  throw new Error(body.error ?? 'Something went wrong. Try again.');
+}
+
 export async function fetchOrder(reference) {
   const res = await fetch(`/api/orders/${encodeURIComponent(reference)}`, { cache: 'no-store' });
   if (res.status === 404 || res.status === 400) return null;

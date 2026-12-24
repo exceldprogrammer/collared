@@ -1,7 +1,7 @@
 // Everything the paid-order emails need, in one read. Parameterised query only.
 export async function getOrderForEmail(db, reference) {
   const { rows } = await db.query(
-    `SELECT id, reference, customer_name, phone, email, hostel, room,
+    `SELECT id, reference, customer_name, phone, snapchat, email, hostel, room,
             subtotal_kobo, delivery_kobo, total_kobo
        FROM orders WHERE reference = $1`,
     [reference],
@@ -13,9 +13,11 @@ export async function getOrderForEmail(db, reference) {
     [o.id],
   );
   return {
+    id: o.id,
     reference: o.reference,
     name: o.customer_name,
     phone: o.phone,
+    snapchat: o.snapchat,
     email: o.email,
     hostel: o.hostel,
     room: o.room,

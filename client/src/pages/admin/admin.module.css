@@ -1,4 +1,11 @@
-/* Plain admin styles, built from the storefront's tokens and component values. */
+/* Admin styles, built from the storefront's tokens and component values.
+   Base rules are the phone layout; tablet and laptop layouts are at the end. */
+.shell {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
 .bar {
   padding: 12px 20px;
   background: var(--panel);
@@ -14,7 +21,7 @@
   align-items: center;
   gap: 10px;
   font-family: var(--font-display);
-  font-weight: 900;
+  font-weight: 500;
   font-size: 24px;
   line-height: 28px;
 }
@@ -24,7 +31,27 @@
   background: #000;
 }
 
+/* Phone: big tabs along the bottom, in thumb reach. */
 .nav {
+  position: fixed;
+  inset: auto 0 0;
+  z-index: 10;
+  display: flex;
+  padding-bottom: env(safe-area-inset-bottom);
+  background: var(--panel);
+  border-top: 1px solid var(--rule);
+}
+
+.nav a {
+  flex: 1;
+  min-height: 56px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+}
+
+.actions {
   display: flex;
   align-items: center;
   gap: 14px;
@@ -56,7 +83,8 @@
 }
 
 .main {
-  padding: 20px 20px 40px;
+  min-width: 0;
+  padding: 20px 20px calc(96px + env(safe-area-inset-bottom));
   display: flex;
   flex-direction: column;
   gap: 16px;
@@ -72,7 +100,7 @@
 .title {
   margin: 0;
   font-family: var(--font-display);
-  font-weight: 900;
+  font-weight: 500;
   font-size: 36px;
   line-height: 38px;
 }
@@ -80,7 +108,7 @@
 .h2 {
   margin: 8px 0 0;
   font-family: var(--font-display);
-  font-weight: 800;
+  font-weight: 500;
   font-size: 24px;
   line-height: 28px;
 }
@@ -155,6 +183,11 @@
 .pillWine {
   background: var(--wine);
   color: var(--paper);
+}
+
+.pillRose {
+  background: var(--rose);
+  color: #fff;
 }
 
 .pillPink {
@@ -288,7 +321,7 @@
 .imageBox img {
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: contain;
 }
 
 .imageActions {
@@ -340,6 +373,432 @@
   align-items: center;
 }
 
-.fileInput {
+.photoInput {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 20px 16px;
+  border: 1.5px dashed var(--rule);
+  border-radius: 14px;
+  text-align: center;
+  cursor: pointer;
+}
+
+.photoInput:hover {
+  background: var(--blush);
+}
+
+.photoInput:focus-within {
+  outline: 2px solid var(--wine);
+  outline-offset: 2px;
+}
+
+.photoInput:has(input:disabled) {
+  opacity: 0.5;
+  cursor: progress;
+}
+
+/* Available / Sold out switch */
+.availability {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 14px;
+}
+
+.productCard .availability {
+  padding: 0 0 8px;
+}
+
+.switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--wine);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.switch:disabled {
+  opacity: 0.5;
+  cursor: progress;
+}
+
+.track {
+  position: relative;
+  width: 46px;
+  height: 26px;
+  border-radius: 13px;
+  background: var(--muted);
+  transition: background 150ms;
+}
+
+.track::after {
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #fff;
+  transition: transform 150ms;
+}
+
+.switch[aria-checked='true'] .track {
+  background: var(--rose);
+}
+
+.switch[aria-checked='true'] .track::after {
+  transform: translateX(20px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .track,
+  .track::after {
+    transition: none;
+  }
+}
+
+/* Orders: on phones each order is a small card; on laptops, a table row. */
+.orderHead {
+  display: none;
+}
+
+.orderLink {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    'name total'
+    'place status'
+    'when status';
+  gap: 2px 14px;
+}
+
+.orderName {
+  grid-area: name;
+}
+
+.orderPlace {
+  grid-area: place;
+}
+
+.orderWhen {
+  grid-area: when;
+  overflow-wrap: anywhere;
+}
+
+.orderStatus {
+  grid-area: status;
+  justify-self: end;
+}
+
+.orderTotal {
+  grid-area: total;
+  text-align: right;
+}
+
+.tags {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+}
+
+.split,
+.editor,
+.column {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* Adding clothes on a phone or tablet: photos come before the long form. */
+@media (max-width: 1023px) {
+  .photosFirst {
+    order: -1;
+  }
+}
+
+.loginMain {
+  padding-top: 56px;
+}
+
+/* Tablet: full width, tabs in the top bar, two columns. */
+@media (min-width: 768px) {
+  .bar {
+    padding: 12px 32px;
+  }
+
+  .nav {
+    position: static;
+    flex: 1;
+    gap: 24px;
+    padding: 0 0 0 16px;
+    border: 0;
+  }
+
+  .nav a {
+    flex: none;
+    min-height: 44px;
+  }
+
+  .main {
+    padding: 32px 32px 48px;
+    gap: 20px;
+  }
+
+  .loginMain {
+    flex: 1;
+    justify-content: center;
+  }
+
+  .filter {
+    width: 260px;
+  }
+
+  .productGrid {
+    border-top: 0;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+
+  .productCard {
+    border: 1px solid var(--rule);
+    border-radius: 14px;
+    overflow: hidden;
+  }
+
+  .productCard .listLink {
+    padding: 14px;
+  }
+
+  .productCard .availability {
+    padding: 0 14px 8px;
+  }
+
+  .split {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 32px;
+    align-items: start;
+  }
+}
+
+/* Laptop and desktop: sidebar, orders as a table, shirts as photo cards,
+   and the shirt editor with photos beside the form. */
+@media (min-width: 1024px) {
+  .shell {
+    display: grid;
+    grid-template-columns: 232px minmax(0, 1fr);
+  }
+
+  .bar {
+    position: sticky;
+    top: 0;
+    box-sizing: border-box;
+    height: 100vh;
+    padding: 28px 20px;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start;
+    gap: 28px;
+  }
+
+  .nav {
+    flex: none;
+    flex-direction: column;
+    gap: 4px;
+    padding: 0;
+  }
+
+  .nav a {
+    padding: 0 14px;
+    justify-content: flex-start;
+    border-radius: 12px;
+    font-size: 16px;
+  }
+
+  .nav a[aria-current='page'] {
+    background: var(--pink);
+    color: var(--on-pink);
+  }
+
+  .actions {
+    margin-top: auto;
+    padding: 0 14px;
+    justify-content: space-between;
+  }
+
+  .main {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 1240px;
+    padding: 40px 48px 64px;
+  }
+
+  .loginMain {
+    padding: 40px;
+  }
+
+  .orderHead,
+  .orderLink {
+    display: grid;
+    grid-template-columns: 1.2fr 1.3fr 1.7fr 150px 100px;
+    grid-template-areas: 'name place when status total';
+    gap: 20px;
+    align-items: center;
+    padding: 14px 12px;
+  }
+
+  .orderHead {
+    padding-block: 0;
+    margin-bottom: -10px;
+    color: var(--muted);
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  .orderHead > :last-child {
+    text-align: right;
+  }
+
+  .orderStatus {
+    justify-self: start;
+  }
+
+  .productGrid {
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 20px;
+  }
+
+  .productCard .listLink {
+    position: relative;
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .productCard .thumb {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1;
+  }
+
+  .tags {
+    position: absolute;
+    top: 24px;
+    right: 24px;
+  }
+
+  .editor {
+    display: grid;
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+    gap: 48px;
+    align-items: start;
+  }
+}
+
+/* Two answers side by side ("Money received" / "No money came"). */
+.choices {
+  display: flex;
+  gap: 12px;
+}
+
+.choices > button {
+  flex: 1;
+}
+
+@media (min-width: 768px) {
+  .choices > button {
+    flex: 0 1 240px;
+  }
+}
+
+/* Price box under each shirt in the clothes list. */
+.priceForm {
+  padding: 0 0 14px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.priceField {
+  box-sizing: border-box;
+  flex: 1;
+  min-width: 110px;
+  height: 44px;
+  padding: 0 12px;
+  border: 1.5px solid var(--rule);
+  border-radius: 10px;
+  background: var(--white);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-weight: 600;
+}
+
+.priceField:focus-within {
+  border-color: var(--rose);
+}
+
+.priceField input {
+  width: 100%;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: none;
+  color: var(--wine);
+  font: inherit;
+  font-size: 16px;
+}
+
+.priceForm .iconButton {
+  height: 44px;
+  padding: 0 14px;
+}
+
+.removePrice {
+  min-height: 44px;
   font-size: 14px;
+}
+
+.priceMessage {
+  flex-basis: 100%;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.priceMessage:empty {
+  display: none;
+}
+
+.onlyLaptop {
+  display: none;
+}
+
+@media (min-width: 768px) {
+  .productCard .priceForm {
+    padding: 0 14px 14px;
+  }
+
+  .contact {
+    max-width: 560px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .onlyLaptop {
+    display: inline;
+  }
 }

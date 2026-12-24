@@ -23,6 +23,7 @@ export function createApp({
   paystack,
   paystackSecret,
   callbackUrl,
+  transferAccount, // set = pay by bank transfer; unset = pay with Paystack
   clientOrigin,
   images,
   notifier = noopNotifier,
@@ -45,10 +46,12 @@ export function createApp({
   // Webhook first, with its own raw-body parser, BEFORE express.json, so the
   // signature is checked against the exact bytes Paystack sent. It is
   // server-to-server, so CORS and the per-visitor limits don't apply.
-  app.use(
-    '/api/paystack/webhook',
-    webhookRouter({ pool, paystack, paystackSecret, notifier, log }),
-  );
+  if (!transferAccount) {
+    app.use(
+      '/api/paystack/webhook',
+      webhookRouter({ pool, paystack, paystackSecret, notifier, log }),
+    );
+  }
 
   app.use('/api', cors(clientOrigin));
   app.use('/api', limits.api);
@@ -67,12 +70,16 @@ export function createApp({
   app.use('/api/products', productsRouter({ pool }));
   app.use('/api/config', configRouter());
   app.post('/api/orders', limits.createOrder);
+  app.post('/api/orders/:reference/transferred', limits.claimTransfer);
   app.get('/api/orders/:reference', limits.orderStatus);
-  app.use('/api/orders', ordersRouter({ pool, paystack, callbackUrl, log }));
+  app.use(
+    '/api/orders',
+    ordersRouter({ pool, paystack, callbackUrl, transferAccount, notifier, log }),
+  );
   app.post('/api/auth/login', limits.login);
   app.use('/api/auth', authRouter({ pool, clientOrigin, log }));
 
-  const admin = adminRouter({ pool, images, clientOrigin, log });
+  const admin = adminRouter({ pool, images, clientOrigin, notifier, log });
   app.locals.adminRouter = admin; // exposed so a test can walk its route table
   app.use('/api/admin', admin);
 

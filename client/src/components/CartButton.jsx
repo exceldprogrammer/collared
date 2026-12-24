@@ -4,17 +4,13 @@ import { shirtCount } from '../lib/money.js';
 import { BagIcon } from './Icons.jsx';
 import styles from './CartButton.module.css';
 
-// Wine circle with a live item count. badge="paper" on the pink hero, "pink" elsewhere.
-export function CartButton({ badge = 'pink' }) {
+// Bag icon with a live item count.
+export function CartButton() {
   const { count } = useCart();
   return (
     <Link to="/cart" className={styles.button} aria-label={`Cart, ${shirtCount(count)}`}>
-      <BagIcon />
-      {count > 0 && (
-        <span className={`${styles.badge} ${badge === 'paper' ? styles.paper : styles.pink}`}>
-          {count}
-        </span>
-      )}
+      <BagIcon stroke="currentColor" />
+      {count > 0 && <span className={styles.badge}>{count}</span>}
     </Link>
   );
 }

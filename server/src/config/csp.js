@@ -6,7 +6,7 @@ export const CSP_DIRECTIVES = Object.freeze({
   scriptSrc: ["'self'"],
   styleSrc: ["'self'", 'https://fonts.googleapis.com'],
   fontSrc: ["'self'", 'https://fonts.gstatic.com'],
-  imgSrc: ["'self'", 'https://res.cloudinary.com'],
+  imgSrc: ["'self'", 'blob:', 'https://res.cloudinary.com'],
   connectSrc: ["'self'"],
   frameSrc: ['https://checkout.paystack.com'],
   formAction: ["'self'", 'https://checkout.paystack.com'],

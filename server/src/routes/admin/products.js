@@ -9,6 +9,9 @@ import {
   getProductForAdmin,
   createProduct,
   updateProduct,
+  setPrice,
+  setSoldOut,
+  removeProduct,
   countImages,
   addImage,
   deleteImage,
@@ -26,6 +29,11 @@ const imageParams = idParams.extend({
 
 const cm = z.number().int().min(1).max(300).nullable();
 
+// ₦1 to ₦1,000,000, or null for a shirt without a price yet.
+const price = z.number().int().min(100).max(100_000_000).nullable();
+const priceBody = z.object({ priceKobo: price });
+const soldOutBody = z.object({ soldOut: z.boolean() });
+
 const productBody = z.object({
   name: z.string().trim().min(1).max(120),
   slug: z
@@ -34,7 +42,7 @@ const productBody = z.object({
     .max(80)
     .regex(/^[a-z0-9]+(-[a-z0-9]+)*$/),
   description: z.string().trim().max(2000),
-  priceKobo: z.number().int().min(100).max(100_000_000), // ₦1 to ₦1,000,000
+  priceKobo: price,
   isNew: z.boolean(),
   isActive: z.boolean(),
   sizes: z
@@ -99,6 +107,49 @@ export function adminProductsRouter({ pool, images, log }) {
     }
   });
 
+  // Change or remove just the price, from the product list.
+  router.put('/:id/price', validate({ params: idParams, body: priceBody }), async (req, res) => {
+    const { id } = req.valid.params;
+    const { priceKobo } = req.valid.body;
+    if (!(await setPrice(pool, id, priceKobo))) {
+      return res.status(404).json({ error: 'Not found.', requestId: req.id });
+    }
+    log.info(`[${req.id}] Product ${id} price ${priceKobo === null ? 'removed' : 'changed'}`);
+    res.json({ priceKobo });
+  });
+
+  // The available / sold out switch.
+  router.put(
+    '/:id/sold-out',
+    validate({ params: idParams, body: soldOutBody }),
+    async (req, res) => {
+      const { id } = req.valid.params;
+      const { soldOut } = req.valid.body;
+      if (!(await setSoldOut(pool, id, soldOut))) {
+        return res.status(404).json({ error: 'Not found.', requestId: req.id });
+      }
+      log.info(`[${req.id}] Product ${id} marked ${soldOut ? 'sold out' : 'available'}`);
+      res.json({ soldOut });
+    },
+  );
+
+  router.delete('/:id', validate({ params: idParams }), async (req, res) => {
+    const { id } = req.valid.params;
+    try {
+      const { outcome, publicIds } = await removeProduct(pool, id);
+      // Best effort: the shirt is already gone from the shop even if this fails.
+      for (const publicId of publicIds) {
+        images
+          .remove(publicId)
+          .catch((e) => log.error(`[${req.id}] Cloudinary delete failed:`, e.message));
+      }
+      log.info(`[${req.id}] Product ${id} ${outcome}`);
+      res.json({ outcome });
+    } catch (err) {
+      handleError(res, req, err);
+    }
+  });
+
   router.post('/:id/images', validate({ params: idParams }), (req, res, next) => {
     upload(req, res, async (err) => {
       try {
@@ -128,7 +179,17 @@ export function adminProductsRouter({ pool, images, log }) {
             .json({ error: `A shirt can have at most ${MAX_IMAGES} photos.`, requestId: req.id });
         }
 
-        const stored = await images.upload(req.file.buffer);
+        let stored;
+        try {
+          stored = await images.upload(req.file.buffer);
+        } catch (e) {
+          log.error(`[${req.id}] Photo upload failed:`, e.message);
+          return res.status(502).json({
+            error:
+              'The photo could not be saved. Check that the Cloudinary keys on the server are right, then try again.',
+            requestId: req.id,
+          });
+        }
         if (!stored.url.startsWith('https://res.cloudinary.com/')) {
           throw new Error('Unexpected image URL from storage');
         }

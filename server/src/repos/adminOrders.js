@@ -4,6 +4,20 @@ import { assertTransition, canTransition } from '../domain/orderStatus.js';
 
 export const PAGE_SIZE = 50;
 
+export function toOrderRow(r) {
+  return {
+    id: r.id,
+    reference: r.reference,
+    status: r.status,
+    customerName: r.customer_name,
+    hostel: r.hostel,
+    room: r.room,
+    totalKobo: r.total_kobo,
+    createdAt: r.created_at,
+    paidAt: r.paid_at,
+  };
+}
+
 export async function listOrders(db, { status, page }) {
   const { rows } = await db.query(
     `SELECT id, reference, status, customer_name, hostel, room, total_kobo, created_at, paid_at,
@@ -16,17 +30,7 @@ export async function listOrders(db, { status, page }) {
   );
   return {
     total: rows[0]?.total_count ?? 0,
-    orders: rows.map((r) => ({
-      id: r.id,
-      reference: r.reference,
-      status: r.status,
-      customerName: r.customer_name,
-      hostel: r.hostel,
-      room: r.room,
-      totalKobo: r.total_kobo,
-      createdAt: r.created_at,
-      paidAt: r.paid_at,
-    })),
+    orders: rows.map(toOrderRow),
   };
 }
 
@@ -44,6 +48,7 @@ export async function getOrderForAdmin(db, id) {
     status: o.status,
     customerName: o.customer_name,
     phone: o.phone,
+    snapchat: o.snapchat,
     email: o.email,
     hostel: o.hostel,
     room: o.room,
@@ -52,9 +57,14 @@ export async function getOrderForAdmin(db, id) {
     totalKobo: o.total_kobo,
     paystackTransactionId: o.paystack_transaction_id,
     createdAt: o.created_at,
+    transferClaimedAt: o.transfer_claimed_at,
     paidAt: o.paid_at,
+    sentAt: o.sent_at,
     deliveredAt: o.delivered_at,
     expiresAt: o.expires_at,
+    canConfirmPayment: canTransition(o.status, 'paid'),
+    canRejectPayment: o.status === 'transfer_claimed',
+    canMarkSent: canTransition(o.status, 'sent'),
     canMarkDelivered: canTransition(o.status, 'delivered'),
     items: items.rows.map((i) => ({
       name: i.product_name,
@@ -65,16 +75,24 @@ export async function getOrderForAdmin(db, id) {
   };
 }
 
-/** paid -> delivered. Returns false if the order is missing or not in "paid". */
-export async function markDelivered(pool, id) {
+const STAMP = Object.freeze({ sent: 'sent_at', delivered: 'delivered_at' });
+
+/**
+ * Move a paid order on to 'sent' or 'delivered'. Returns its reference, or null if
+ * the order is missing or can't make that step.
+ */
+export async function advanceOrder(pool, id, to) {
   return withTransaction(pool, async (client) => {
-    const { rows } = await client.query(`SELECT status FROM orders WHERE id = $1 FOR UPDATE`, [id]);
-    if (!rows[0] || !canTransition(rows[0].status, 'delivered')) return false;
-    assertTransition(rows[0].status, 'delivered');
-    await client.query(
-      `UPDATE orders SET status = 'delivered', delivered_at = now() WHERE id = $1 AND status = 'paid'`,
+    const { rows } = await client.query(
+      `SELECT status, reference FROM orders WHERE id = $1 FOR UPDATE`,
       [id],
     );
-    return true;
+    if (!rows[0] || !canTransition(rows[0].status, to)) return null;
+    assertTransition(rows[0].status, to);
+    await client.query(
+      `UPDATE orders SET status = $2, ${STAMP[to]} = now() WHERE id = $1 AND status = $3`,
+      [id, to, rows[0].status],
+    );
+    return rows[0].reference;
   });
 }

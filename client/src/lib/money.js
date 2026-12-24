@@ -7,6 +7,9 @@ export function formatNaira(kobo) {
   })}`;
 }
 
+/** A shirt's price, which the owner can leave empty. */
+export const formatPrice = (kobo) => (kobo === null ? 'Price coming soon' : formatNaira(kobo));
+
 export const DELIVERY_FEE_KOBO = 500 * 100; // display only; the server adds its own
 
 export function shirtCount(n) {

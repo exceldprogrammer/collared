@@ -15,6 +15,8 @@ import AdminProducts from './pages/admin/Products.jsx';
 import AdminProductEdit from './pages/admin/ProductEdit.jsx';
 import AdminOrders from './pages/admin/Orders.jsx';
 import AdminOrderDetail from './pages/admin/OrderDetail.jsx';
+import AdminCustomers from './pages/admin/Customers.jsx';
+import AdminCustomerDetail from './pages/admin/CustomerDetail.jsx';
 
 const guard = (el) => <RequireAdmin>{el}</RequireAdmin>;
 
@@ -29,6 +31,8 @@ function AdminRoutes() {
         <Route path="products/:id" element={guard(<AdminProductEdit />)} />
         <Route path="orders" element={guard(<AdminOrders />)} />
         <Route path="orders/:id" element={guard(<AdminOrderDetail />)} />
+        <Route path="customers" element={guard(<AdminCustomers />)} />
+        <Route path="customers/:id" element={guard(<AdminCustomerDetail />)} />
         <Route path="*" element={<NotFound />} />
       </Routes>
     </AdminProvider>

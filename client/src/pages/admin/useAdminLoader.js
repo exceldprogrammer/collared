@@ -27,7 +27,11 @@ export function useAdminLoader(loader, key) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key, nonce]);
 
-  const setData = useCallback((data) => setState((s) => ({ ...s, data })), []);
+  // Takes the new data, or a function that makes it from the current data.
+  const setData = useCallback(
+    (next) => setState((s) => ({ ...s, data: typeof next === 'function' ? next(s.data) : next })),
+    [],
+  );
   const reload = useCallback(() => setNonce((n) => n + 1), []);
   const current = state.key === key;
   return {

@@ -54,6 +54,18 @@ export const createProduct = (p) => call('POST', '/api/admin/products', p).then(
 export const updateProduct = (id, p) =>
   call('PUT', `/api/admin/products/${id}`, p).then((d) => d.product);
 
+/** priceKobo null removes the price: the shirt stays in the shop but can't be bought. */
+export const setPrice = (id, priceKobo) =>
+  call('PUT', `/api/admin/products/${id}/price`, { priceKobo });
+
+/** Mark a shirt sold out (true) or available again (false). */
+export const setSoldOut = (id, soldOut) =>
+  call('PUT', `/api/admin/products/${id}/sold-out`, { soldOut });
+
+/** Resolves to 'deleted', or 'hidden' when the shirt has orders and must be kept. */
+export const removeProduct = (id) =>
+  call('DELETE', `/api/admin/products/${id}`).then((d) => d.outcome);
+
 export function uploadImage(id, file) {
   const form = new FormData();
   form.append('image', file);
@@ -70,5 +82,14 @@ export function listOrders({ status, page }) {
   return call('GET', `/api/admin/orders?${q}`);
 }
 export const getOrder = (id) => call('GET', `/api/admin/orders/${id}`).then((d) => d.order);
+export const confirmPayment = (id) =>
+  call('POST', `/api/admin/orders/${id}/confirm-payment`).then((d) => d.order);
+export const rejectPayment = (id) =>
+  call('POST', `/api/admin/orders/${id}/reject-payment`).then((d) => d.order);
+export const markSent = (id) => call('POST', `/api/admin/orders/${id}/send`).then((d) => d.order);
 export const markDelivered = (id) =>
   call('POST', `/api/admin/orders/${id}/deliver`).then((d) => d.order);
+
+export const listCustomers = () => call('GET', '/api/admin/customers').then((d) => d.customers);
+export const getCustomer = (id) =>
+  call('GET', `/api/admin/customers/${id}`).then((d) => d.customer);

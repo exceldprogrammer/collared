@@ -14,7 +14,8 @@
     "migrate:create": "node-pg-migrate create --migrations-dir migrations --migration-file-language js",
     "seed": "node src/db/seed.js",
     "test": "vitest run",
-    "create-admin": "node scripts/create-admin.js"
+    "create-admin": "node scripts/create-admin.js",
+    "setup-online": "node scripts/setup-online.js"
   },
   "dependencies": {
     "argon2": "0.45.2",

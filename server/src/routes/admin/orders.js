@@ -2,7 +2,8 @@ import { Router } from 'express';
 import { z } from 'zod';
 import { validate } from '../../middleware/validate.js';
 import { ORDER_STATUSES } from '../../config/constants.js';
-import { listOrders, getOrderForAdmin, markDelivered, PAGE_SIZE } from '../../repos/adminOrders.js';
+import { confirmTransfer, rejectTransfer } from '../../repos/orders.js';
+import { listOrders, getOrderForAdmin, advanceOrder, PAGE_SIZE } from '../../repos/adminOrders.js';
 
 const listQuery = z.object({
   status: z.enum(ORDER_STATUSES).optional(),
@@ -10,7 +11,7 @@ const listQuery = z.object({
 });
 const idParams = z.object({ id: z.coerce.number().int().positive().max(2147483647) });
 
-export function adminOrdersRouter({ pool, log }) {
+export function adminOrdersRouter({ pool, notifier, log }) {
   const router = Router();
 
   // Newest first, optional status filter.
@@ -28,8 +29,50 @@ export function adminOrdersRouter({ pool, log }) {
     res.json({ order });
   });
 
+  // The owner has seen the money in the bank account.
+  router.post('/:id/confirm-payment', validate({ params: idParams }), async (req, res) => {
+    const { id } = req.valid.params;
+    const { result, reference } = await confirmTransfer(pool, id);
+    if (result !== 'paid') {
+      const error =
+        result === 'stock_gone'
+          ? 'These shirts have since sold out. Add stock and try again, or refund the customer.'
+          : 'This order can no longer be marked as paid.';
+      return res.status(409).json({ error, requestId: req.id });
+    }
+    log.info(`[${req.id}] Transfer for order ${id} confirmed`);
+    notifier.transferConfirmed(reference).catch(() => {});
+    res.json({ order: await getOrderForAdmin(pool, id) });
+  });
+
+  // The money never arrived: cancel and put the shirts back on sale.
+  router.post('/:id/reject-payment', validate({ params: idParams }), async (req, res) => {
+    const { id } = req.valid.params;
+    if (!(await rejectTransfer(pool, id))) {
+      return res
+        .status(409)
+        .json({ error: 'Only orders waiting for a check can be cancelled.', requestId: req.id });
+    }
+    log.info(`[${req.id}] Transfer for order ${id} rejected`);
+    res.json({ order: await getOrderForAdmin(pool, id) });
+  });
+
+  // The shirts have left for the customer's room.
+  router.post('/:id/send', validate({ params: idParams }), async (req, res) => {
+    const { id } = req.valid.params;
+    const reference = await advanceOrder(pool, id, 'sent');
+    if (!reference) {
+      return res
+        .status(409)
+        .json({ error: 'Only paid orders can be marked as sent.', requestId: req.id });
+    }
+    log.info(`[${req.id}] Order ${id} marked sent`);
+    notifier.orderSent(reference).catch(() => {});
+    res.json({ order: await getOrderForAdmin(pool, id) });
+  });
+
   router.post('/:id/deliver', validate({ params: idParams }), async (req, res) => {
-    const ok = await markDelivered(pool, req.valid.params.id);
+    const ok = await advanceOrder(pool, req.valid.params.id, 'delivered');
     if (!ok) {
       return res
         .status(409)

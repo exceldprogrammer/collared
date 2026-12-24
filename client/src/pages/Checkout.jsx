@@ -1,11 +1,11 @@
 import { useRef, useState } from 'react';
-import { Link, Navigate } from 'react-router-dom';
+import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { createOrder, fetchHostels } from '../lib/api.js';
 import { useAsync } from '../lib/useAsync.js';
 import { useCartProducts } from '../lib/useCartProducts.js';
 import { validateAll, validateField } from '../lib/checkoutValidation.js';
 import { formatNaira, shirtCount, DELIVERY_FEE_KOBO } from '../lib/money.js';
-import { LAST_ORDER_KEY } from '../lib/config.js';
+import { DELIVERY_TIME, LAST_ORDER_KEY } from '../lib/config.js';
 import { Page } from '../components/Page.jsx';
 import { BackButton } from '../components/BackButton.jsx';
 import { BottomBar } from '../components/BottomBar.jsx';
@@ -14,7 +14,7 @@ import buttons from '../components/Buttons.module.css';
 import { useDocumentTitle } from '../lib/useDocumentTitle.js';
 import styles from './Checkout.module.css';
 
-const FIELD_ORDER = ['name', 'phone', 'email', 'hostel', 'room'];
+const FIELD_ORDER = ['name', 'phone', 'snapchat', 'email', 'hostel', 'room'];
 
 export default function Checkout() {
   const { cart, rows, loading, error } = useCartProducts();
@@ -45,11 +45,19 @@ export default function Checkout() {
 }
 
 function CheckoutForm({ rows, hostels }) {
-  const [values, setValues] = useState({ name: '', phone: '', email: '', hostel: '', room: '' });
+  const [values, setValues] = useState({
+    name: '',
+    phone: '',
+    snapchat: '',
+    email: '',
+    hostel: '',
+    room: '',
+  });
   const [errors, setErrors] = useState({});
   const [formError, setFormError] = useState(null);
   const [submitting, setSubmitting] = useState(false);
   const inputs = useRef({});
+  const navigate = useNavigate();
 
   const count = rows.reduce((n, r) => n + r.line.quantity, 0);
   const subtotal = rows.reduce((s, r) => s + r.product.priceKobo * r.line.quantity, 0);
@@ -97,16 +105,23 @@ function CheckoutForm({ rows, hostels }) {
         })),
       });
 
-      if (status === 201 && body.authorizationUrl?.startsWith('https://checkout.paystack.com/')) {
+      if (status === 201) {
         sessionStorage.setItem(LAST_ORDER_KEY, body.reference);
-        window.location.assign(body.authorizationUrl);
-        return; // keep the button disabled while the browser leaves
+        if (body.authorizationUrl?.startsWith('https://checkout.paystack.com/')) {
+          window.location.assign(body.authorizationUrl);
+        } else {
+          // Bank transfer: the order page shows the account to pay into.
+          navigate(`/order/${body.reference}`);
+        }
+        return; // keep the button disabled while the page changes
       }
       if (status === 400 && body.fields && Object.keys(body.fields).length > 0) {
         setErrors(body.fields);
         focusFirstError(body.fields);
       } else if (status === 409) {
         setFormError({ text: body.error, toCart: true });
+      } else if (status === 503 && body.error) {
+        setFormError({ text: body.error });
       } else {
         setFormError({
           text: `Something went wrong. Try again.${body.requestId ? ` (Ref: ${body.requestId.slice(0, 8)})` : ''}`,
@@ -155,13 +170,18 @@ function CheckoutForm({ rows, hostels }) {
         <fieldset className={`${styles.fieldset} ${styles.details}`}>
           <legend className={styles.legend}>Your details</legend>
           <label className={styles.label}>
-            Full name
-            {field('name', 'Full name', {
-              type: 'text',
-              placeholder: 'First and last name',
-              autoComplete: 'name',
-              maxLength: 60,
-            })}
+            Name on your bank account
+            {field(
+              'name',
+              'Name on your bank account',
+              {
+                type: 'text',
+                placeholder: 'As your bank shows it',
+                autoComplete: 'name',
+                maxLength: 60,
+              },
+              'This must match the account you send the money from. If the names are different, we can’t confirm your order.',
+            )}
           </label>
           <label className={styles.label}>
             Phone number
@@ -169,7 +189,16 @@ function CheckoutForm({ rows, hostels }) {
               'phone',
               'Phone number',
               { type: 'tel', placeholder: '080 1234 5678', autoComplete: 'tel', maxLength: 20 },
-              'The rider calls this number when they arrive.',
+              'We contact you on this number about your payment and delivery.',
+            )}
+          </label>
+          <label className={styles.label}>
+            Snapchat username (optional)
+            {field(
+              'snapchat',
+              'Snapchat username',
+              { type: 'text', autoCapitalize: 'none', autoCorrect: 'off', maxLength: 30 },
+              'Another way for us to reach you.',
             )}
           </label>
           <label className={styles.label}>
@@ -217,7 +246,7 @@ function CheckoutForm({ rows, hostels }) {
             </label>
             <label className={`${styles.label} ${styles.room}`}>
               Room
-              {field('room', 'Room', { type: 'text', placeholder: 'e.g. B204', maxLength: 10 })}
+              {field('room', 'Room', { type: 'text', placeholder: 'e.g. A102', maxLength: 10 })}
             </label>
           </div>
         </fieldset>
@@ -229,6 +258,9 @@ function CheckoutForm({ rows, hostels }) {
           <span className={styles.summaryTotal}>{formatNaira(total)}</span>
         </div>
 
+        <p className={styles.privacy}>
+          Your order comes {DELIVERY_TIME} after we confirm your payment.
+        </p>
         <p className={styles.privacy}>
           We use your details only to deliver your order and send your receipt.{' '}
           <Link to="/privacy">Privacy notice</Link>
@@ -246,9 +278,9 @@ function CheckoutForm({ rows, hostels }) {
             className={buttons.primary}
             disabled={submitting}
           >
-            {submitting ? 'Opening Paystack…' : `Pay ${formatNaira(total)}`}
+            {submitting ? 'Placing your order…' : 'Continue to payment'}
           </button>
-          <span className={styles.secured}>Secured by Paystack. Card, bank transfer or USSD.</span>
+          <span className={styles.secured}>Next, we show you the account to transfer to.</span>
         </BottomBar>
       </div>
     </div>

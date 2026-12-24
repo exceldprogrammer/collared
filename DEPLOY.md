@@ -9,6 +9,37 @@ This guide puts the store online with:
 
 Read it once fully before starting. Steps are in the order you should do them.
 
+## Payments: bank transfer (default) or Paystack
+
+The shop takes **bank transfers** by default (`PAYMENT_METHOD=transfer`). You do not
+need a Paystack account. **Skip sections 2, 6, 7 and 8** and every Paystack item in
+section 9, and leave out both `PAYSTACK_...` variables. On Render, set these instead:
+
+| Variable                  | Value                                                           |
+| ------------------------- | --------------------------------------------------------------- |
+| `PAYMENT_METHOD`          | `transfer`                                                      |
+| `TRANSFER_BANK_NAME`      | `OPay`                                                          |
+| `TRANSFER_ACCOUNT_NUMBER` | the 10-digit account number customers pay into                  |
+| `TRANSFER_ACCOUNT_NAME`   | the account name, exactly as customers see it in their bank app |
+
+How it works:
+
+1. The customer gives their bank account name, phone and email, then sees the
+   account number and the exact amount. The shirts are held for 30 minutes.
+2. They press "I've transferred the money". The shirts stay held, and you get an
+   email with their details.
+3. **Check the money is in your account.** Don't rely on a screenshot or an alert
+   the customer shows you.
+4. In admin, open the order and press **Money received** (the customer gets a
+   receipt) or **No money came** (the shirts go back on sale).
+
+Test it on the live site with a ₦100 shirt: order it, transfer from another
+account, check the email arrives at `OWNER_EMAIL`, then press **Money received**.
+Also start an order and don't press the button: after 30 to 35 minutes it should
+show "Expired" in admin.
+
+To use Paystack later, set `PAYMENT_METHOD=paystack` and follow the Paystack sections.
+
 ---
 
 ## How the pieces connect
@@ -38,8 +69,8 @@ browser, so there is no reason to route it through Vercel.
 
 ## 0. Before you start
 
-1. **Fill in the real hostel list** in `server/src/config/hostels.js` (it has a
-   `TODO` and two example entries). Checkout only accepts hostels in this list.
+1. **Check the hall list** in `server/src/config/hostels.js`. Checkout only accepts
+   halls in this list.
 2. **Put the code on GitHub** (Vercel and Render deploy from a repository):
    ```
    git init
@@ -58,6 +89,10 @@ getting security updates in April 2026.) Render and Vercel both read this file.
 ---
 
 ## 1. Database (Neon)
+
+**Quick way:** create the Neon project, then run `npm run setup-online --workspace server` and
+paste the connection string. It creates the tables, copies the shirts showing in your
+own computer's shop, and creates the admin login. The steps below do the same by hand.
 
 1. In Neon, create a project in the region closest to your Render region
    (for example **AWS Europe (Frankfurt)** with Render **Frankfurt**).
@@ -86,7 +121,7 @@ getting security updates in April 2026.) Render and Vercel both read this file.
    Remove-Item Env:DATABASE_URL
    ```
 
-**Never run `npm run seed` against production.** It adds fake sample shirts. (It
+**Never run `npm run seed` against production.** It adds sample shirts with made-up prices and stock. (It
 refuses when `NODE_ENV=production`, but that variable is not set on your own computer.)
 
 **Supabase instead of Neon:** the same steps work. Use the "Session" connection
@@ -121,6 +156,9 @@ string for migrations and the "Transaction" pooler string for the server.
 
 ## 4. Server (Render)
 
+**Quick way:** choose **New → Blueprint** and pick the repository. Render reads
+`render.yaml` and only asks for the values that are yours.
+
 1. In Render: **New → Web Service**, then connect your GitHub repository.
 2. Settings:
 
@@ -134,24 +172,26 @@ string for migrations and the "Transaction" pooler string for the server.
    | Region            | the same as your database                          |
    | Instance type     | **Starter (paid) recommended**, see the note below |
 
-3. **Environment variables** (Render → your service → Environment). Every one is
-   required; the server refuses to start if any is missing or malformed.
+3. **Environment variables** (Render → your service → Environment). The
+   server refuses to start if a required one is missing or malformed. For bank
+   transfer, use the `TRANSFER_...` variables from the top of this guide instead
+   of the two `PAYSTACK_...` ones.
 
-   | Variable                | Value                                                                                                                                |
-   | ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
-   | `NODE_ENV`              | `production`                                                                                                                         |
-   | `PORT`                  | `10000` (Render's default; Render also sets it for you)                                                                              |
-   | `DATABASE_URL`          | Neon **pooled** connection string                                                                                                    |
+   | Variable                | Value                                                                                                                             |
+   | ----------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+   | `NODE_ENV`              | `production`                                                                                                                      |
+   | `PORT`                  | `10000` (Render's default; Render also sets it for you)                                                                           |
+   | `DATABASE_URL`          | Neon **pooled** connection string                                                                                                 |
    | `CLIENT_ORIGIN`         | your shop's exact address, e.g. `https://collared.vercel.app` (no trailing slash). Fill in after step 5 if you don't know it yet. |
-   | `PAYSTACK_SECRET_KEY`   | `sk_test_...` for now (see the note below)                                                                                           |
-   | `PAYSTACK_CALLBACK_URL` | `https://<your shop address>/order`                                                                                                  |
-   | `RESEND_API_KEY`        | your Resend key                                                                                                                      |
+   | `PAYSTACK_SECRET_KEY`   | `sk_test_...` for now (see the note below)                                                                                        |
+   | `PAYSTACK_CALLBACK_URL` | `https://<your shop address>/order`                                                                                               |
+   | `RESEND_API_KEY`        | your Resend key                                                                                                                   |
    | `EMAIL_FROM`            | e.g. `Collared <orders@yourdomain.com>`                                                                                           |
-   | `OWNER_EMAIL`           | where new-order emails go                                                                                                            |
-   | `CLOUDINARY_CLOUD_NAME` | from Cloudinary                                                                                                                      |
-   | `CLOUDINARY_API_KEY`    | from Cloudinary                                                                                                                      |
-   | `CLOUDINARY_API_SECRET` | from Cloudinary                                                                                                                      |
-   | `TRUST_PROXY`           | `2` (see the note below)                                                                                                             |
+   | `OWNER_EMAIL`           | where new-order emails go                                                                                                         |
+   | `CLOUDINARY_CLOUD_NAME` | from Cloudinary                                                                                                                   |
+   | `CLOUDINARY_API_KEY`    | from Cloudinary                                                                                                                   |
+   | `CLOUDINARY_API_SECRET` | from Cloudinary                                                                                                                   |
+   | `TRUST_PROXY`           | `2` (see the note below)                                                                                                          |
 
    > **Test key in production?** The server only accepts a `sk_live_` key when
    > `NODE_ENV=production`, and only a `sk_test_` key otherwise. So for your first
@@ -262,7 +302,7 @@ Use Paystack's test cards (listed in Paystack's docs under "Test Payments").
 - [ ] Render logs show `Webhook for CLRD-...: paid`.
 - [ ] Customer receipt email arrives (check spam), and the owner email arrives
       at `OWNER_EMAIL`.
-- [ ] In `/admin` → Orders, the order is "Paid". Mark it as delivered.
+- [ ] In `/admin` → Orders, the order is "Paid, to send". Mark it as sent, then delivered.
 - [ ] Start an order, then close the Paystack page without paying. After about
       30 to 35 minutes the order shows "Expired" in admin and its stock is back.
 
@@ -298,12 +338,12 @@ Do every item, in live mode, before telling customers about the shop.
       **₦100** with stock 1 ("Show in shop" on). Buy it with your own card; the
       total will be **₦600** (₦100 + ₦500 delivery).
 - [ ] The confirmation page shows "Order confirmed".
-- [ ] Admin shows the order as **Paid** with a Paystack transaction number.
+- [ ] Admin shows the order as **Paid, to send** with a Paystack transaction number.
 - [ ] Paystack dashboard → Transactions shows the same reference (`CLRD-...`)
       and amount.
 - [ ] **Refund it** in Paystack (Transactions → the payment → Refund). Paystack
       may keep its processing fee. The shop doesn't track refunds: the order
-      stays "Paid" in admin, so mark it delivered to clear it from your list.
+      stays "Paid, to send" in admin, so mark it delivered to clear it from your list.
 - [ ] Untick "Show in shop" on the ₦100 shirt (or set its stock to 0).
 
 **Emails**
@@ -355,8 +395,10 @@ Invoke-WebRequest -Method Post -Uri "https://<your-service>.onrender.com/api/pay
 
 ## Day-to-day
 
-- **New orders:** you get an email for each paid order. Deliver, then press
-  "Mark as delivered" in admin.
+- **New orders:** you get an email when a customer says they have paid (bank
+  transfer) or has paid (Paystack). For a transfer, check your account and press
+  "Money received" first. When the shirts leave, press
+  "Mark as sent" (the customer gets an email), then "Mark as delivered".
 - **"ACTION NEEDED" email:** a payment arrived that couldn't be completed (it
   came after the 30-minute hold and the stock was gone, or the amount didn't
   match). Check the order in admin and in Paystack, then refund or restock and

@@ -1,0 +1,42 @@
+# Render reads this file when you choose New > Blueprint, and asks for the values
+# marked "sync: false". Never write a real key or password in here.
+services:
+  - type: web
+    name: collared-api
+    runtime: node
+    plan: free # sleeps after 15 minutes without visitors; use "starter" for the real launch
+    region: frankfurt
+    buildCommand: npm ci
+    startCommand: npm run start --workspace server
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: 10000
+      - key: TRUST_PROXY
+        value: 2
+      - key: PAYMENT_METHOD
+        value: transfer
+      - key: TRANSFER_BANK_NAME
+        sync: false
+      - key: TRANSFER_ACCOUNT_NUMBER
+        sync: false
+      - key: TRANSFER_ACCOUNT_NAME
+        sync: false
+      - key: DATABASE_URL
+        sync: false
+      - key: CLIENT_ORIGIN
+        sync: false
+      - key: RESEND_API_KEY
+        sync: false
+      - key: EMAIL_FROM
+        sync: false
+      - key: OWNER_EMAIL
+        sync: false
+      - key: CLOUDINARY_CLOUD_NAME
+        sync: false
+      - key: CLOUDINARY_API_KEY
+        sync: false
+      - key: CLOUDINARY_API_SECRET
+        sync: false

@@ -20,6 +20,7 @@ function toProduct(p, images, sizes) {
     priceKobo: p.price_kobo,
     isNew: p.is_new,
     isActive: p.is_active,
+    soldOut: p.sold_out,
     images: images.map((i) => ({ id: i.id, url: i.url, position: i.position })),
     sizes: SIZES.map((size) => {
       const r = sizes.find((s) => s.size === size);
@@ -36,7 +37,7 @@ function toProduct(p, images, sizes) {
 
 export async function listAllProducts(db) {
   const { rows } = await db.query(
-    `SELECT p.id, p.slug, p.name, p.price_kobo, p.is_new, p.is_active,
+    `SELECT p.id, p.slug, p.name, p.price_kobo, p.is_new, p.is_active, p.sold_out,
             COALESCE(SUM(s.stock - s.reserved), 0)::int AS available,
             (SELECT i.url FROM product_images i WHERE i.product_id = p.id
               ORDER BY i.position, i.id LIMIT 1) AS image_url
@@ -51,6 +52,7 @@ export async function listAllProducts(db) {
     priceKobo: r.price_kobo,
     isNew: r.is_new,
     isActive: r.is_active,
+    soldOut: r.sold_out,
     available: r.available,
     imageUrl: r.image_url,
   }));
@@ -132,6 +134,59 @@ export async function updateProduct(pool, id, data) {
   } catch (err) {
     throw mapUniqueViolation(err);
   }
+}
+
+/** Set a shirt's price, or remove it with null (shown in the shop, but can't be bought). */
+export async function setPrice(db, id, priceKobo) {
+  const { rowCount } = await db.query(
+    `UPDATE products SET price_kobo = $2, updated_at = now() WHERE id = $1`,
+    [id, priceKobo],
+  );
+  return rowCount > 0;
+}
+
+/** Mark a shirt sold out, or available again. Its stock numbers are not changed. */
+export async function setSoldOut(db, id, soldOut) {
+  const { rowCount } = await db.query(
+    `UPDATE products SET sold_out = $2, updated_at = now() WHERE id = $1`,
+    [id, soldOut],
+  );
+  return rowCount > 0;
+}
+
+/**
+ * Remove a shirt. One that was never ordered is deleted for good. One that has
+ * orders is hidden from the shop instead, so order history stays complete.
+ * Returns { outcome: 'deleted' | 'hidden', publicIds } (photos to clean up).
+ */
+export async function removeProduct(pool, id) {
+  return withTransaction(pool, async (client) => {
+    // Lock the size rows first, like checkout does, so an order can't be placed
+    // between the check below and the delete.
+    await client.query(
+      `SELECT 1 FROM product_sizes WHERE product_id = $1 ORDER BY size FOR UPDATE`,
+      [id],
+    );
+    const { rows } = await client.query(
+      `SELECT EXISTS (SELECT 1 FROM order_items WHERE product_id = $1) AS ordered
+         FROM products WHERE id = $1`,
+      [id],
+    );
+    if (!rows[0]) throw new AdminProductError(404, 'Not found.');
+    if (rows[0].ordered) {
+      await client.query(
+        `UPDATE products SET is_active = FALSE, updated_at = now() WHERE id = $1`,
+        [id],
+      );
+      return { outcome: 'hidden', publicIds: [] };
+    }
+    const images = await client.query(
+      `DELETE FROM product_images WHERE product_id = $1 RETURNING public_id`,
+      [id],
+    );
+    await client.query(`DELETE FROM products WHERE id = $1`, [id]);
+    return { outcome: 'deleted', publicIds: images.rows.map((r) => r.public_id) };
+  });
 }
 
 export async function countImages(db, productId) {

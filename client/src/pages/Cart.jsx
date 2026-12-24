@@ -4,8 +4,6 @@ import { useCartProducts } from '../lib/useCartProducts.js';
 import { MAX_PER_LINE } from '../lib/cartStore.js';
 import { formatNaira, shirtCount, DELIVERY_FEE_KOBO } from '../lib/money.js';
 import { Page } from '../components/Page.jsx';
-import { BackButton } from '../components/BackButton.jsx';
-import { ThemeToggle } from '../components/ThemeToggle.jsx';
 import { ProductImage } from '../components/ProductImage.jsx';
 import { QuantityStepper } from '../components/QuantityStepper.jsx';
 import { Status } from '../components/Status.jsx';
@@ -13,6 +11,7 @@ import { BagIcon } from '../components/Icons.jsx';
 import { useDocumentTitle } from '../lib/useDocumentTitle.js';
 import buttons from '../components/Buttons.module.css';
 import styles from './Cart.module.css';
+import { DELIVERY_TIME } from '../lib/config.js';
 
 export default function Cart() {
   const { cart, products, rows, error, loading } = useCartProducts();
@@ -48,10 +47,6 @@ export default function Cart() {
 
   return (
     <Page>
-      <div className={styles.top}>
-        <BackButton to="/" />
-        <ThemeToggle />
-      </div>
       <div className={styles.titleRow}>
         <h1 className={styles.title}>Your cart</h1>
         {!isEmpty && <span className={styles.count}>{shirtCount(cart.count)}</span>}
@@ -78,15 +73,10 @@ export default function Cart() {
         <div className={styles.layout}>
           <div className={styles.items}>
             <div className={styles.list}>
-              {rows.map(({ line, product, available }, i) => (
+              {rows.map(({ line, product, available }) => (
                 <div key={`${line.productId}-${line.size}`} className={styles.row}>
                   <div className={styles.image}>
-                    <ProductImage
-                      url={product.imageUrl}
-                      silhouetteSize={76}
-                      tone={i % 2 === 0 ? 'pink' : 'wine'}
-                      strokeWidth={2}
-                    />
+                    <ProductImage url={product.imageUrl} />
                   </div>
                   <div className={styles.details}>
                     <div className={styles.nameRow}>
@@ -136,6 +126,9 @@ export default function Cart() {
                 <span>Delivery to your hostel room</span>
                 <span>₦500</span>
               </div>
+              <p className={styles.deliveryTime}>
+                Comes {DELIVERY_TIME} after we confirm your payment.
+              </p>
             </div>
 
             {hasSoldOut && (

@@ -5,9 +5,9 @@
 .title {
   margin: 4px 20px 0;
   font-family: var(--font-display);
-  font-weight: 900;
-  font-size: 44px;
-  line-height: 44px;
+  font-weight: 500;
+  font-size: 34px;
+  line-height: 40px;
 }
 
 .body {
@@ -20,6 +20,16 @@
   margin: 12px 0 0;
 }
 
+.heading {
+  margin: 28px 0 0;
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.body a {
+  color: var(--rose-text);
+}
+
 @media (min-width: 768px) {
   .top {
     padding: 24px 24px 0;
@@ -27,8 +37,8 @@
 
   .title {
     margin: 24px 32px 0;
-    font-size: 72px;
-    line-height: 72px;
+    font-size: 52px;
+    line-height: 58px;
   }
 
   .body {

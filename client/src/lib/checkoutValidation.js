@@ -2,8 +2,9 @@
 // check (and is the one that counts); keep these messages identical to the server's.
 
 export const MESSAGES = Object.freeze({
-  name: 'Enter your full name (2 to 60 characters).',
+  name: 'Enter the name on your bank account (2 to 60 characters).',
   phone: 'Enter an 11-digit Nigerian phone number, like 08012345678',
+  snapchat: 'Enter your Snapchat username without spaces, or leave it empty.',
   email: 'Enter a valid email address, like you@example.com',
   hostel: 'Choose your hostel.',
   room: 'Enter your room number, like B204 (letters, numbers, spaces or hyphens).',
@@ -21,6 +22,7 @@ const CHECKS = {
     return n.length >= 2 && n.length <= 60;
   },
   phone: (v) => normalisePhone(v) !== null,
+  snapchat: (v) => /^(@?[A-Za-z][A-Za-z0-9._-]{2,14})?$/.test((v ?? '').trim()), // optional
   email: (v) => v.trim().length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim()),
   hostel: (v, hostels) => hostels.includes(v),
   room: (v) => /^[A-Za-z0-9 -]{1,10}$/.test(v.trim()),

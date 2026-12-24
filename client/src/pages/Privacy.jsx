@@ -14,13 +14,14 @@ export default function Privacy() {
       <div className={styles.body}>
         <p>We use your details only to deliver your order and send your receipt.</p>
         <p>
-          When you order, we keep your name, phone number, email, hostel, room number and the shirts
-          you bought. The rider uses your phone number to call you on arrival, and we email your
-          receipt.
+          When you order, we keep your name, phone number, Snapchat username (if you give it),
+          email, hostel, room number and the shirts you bought. The rider uses your phone number to
+          call you on arrival, and we email your receipt.
         </p>
         <p>
-          We never see or store your card details. Payments are handled by Paystack. We don&apos;t
-          create accounts, and we don&apos;t share your details with anyone else.
+          You pay by bank transfer, so we never ask for your card details, PIN or password. We use
+          the name on your bank account to match your transfer to your order. We don&apos;t create
+          accounts, and we don&apos;t share your details with anyone else.
         </p>
         <p>To have your details deleted, message us on WhatsApp with your order number.</p>
       </div>

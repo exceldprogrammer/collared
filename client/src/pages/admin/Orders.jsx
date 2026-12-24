@@ -1,7 +1,7 @@
-import { Link, useSearchParams } from 'react-router-dom';
+import { useSearchParams } from 'react-router-dom';
 import { listOrders } from '../../lib/adminApi.js';
-import { formatNaira } from '../../lib/money.js';
-import { AdminLayout, StatusPill, STATUS_LABELS, formatDate } from './AdminLayout.jsx';
+import { AdminLayout, STATUS_LABELS } from './AdminLayout.jsx';
+import { OrderList } from './OrderList.jsx';
 import { useAdminLoader } from './useAdminLoader.js';
 import styles from './admin.module.css';
 
@@ -25,7 +25,7 @@ export default function AdminOrders() {
   return (
     <AdminLayout>
       <h1 className={styles.title}>Orders</h1>
-      <label className={styles.label}>
+      <label className={`${styles.label} ${styles.filter}`}>
         Show
         <select
           className={styles.select}
@@ -44,36 +44,7 @@ export default function AdminOrders() {
       {loading && <p className={styles.muted}>Loading…</p>}
       {error && <p className={styles.error}>{error.message}</p>}
       {data && data.orders.length === 0 && <p className={styles.muted}>No orders here yet.</p>}
-      {data && data.orders.length > 0 && (
-        <ul className={styles.list}>
-          {data.orders.map((o) => (
-            <li key={o.id} className={styles.listItem}>
-              <Link to={`/admin/orders/${o.id}`} className={styles.listLink}>
-                <span className={styles.grow}>
-                  <span className={styles.strong}>{o.customerName}</span>
-                  <span className={styles.muted}>
-                    {o.hostel}, room {o.room}
-                  </span>
-                  <span className={styles.muted}>
-                    {formatDate(o.createdAt)} · {o.reference}
-                  </span>
-                </span>
-                <span
-                  style={{
-                    display: 'flex',
-                    flexDirection: 'column',
-                    gap: 6,
-                    alignItems: 'flex-end',
-                  }}
-                >
-                  <span className={styles.strong}>{formatNaira(o.totalKobo)}</span>
-                  <StatusPill status={o.status} />
-                </span>
-              </Link>
-            </li>
-          ))}
-        </ul>
-      )}
+      {data && data.orders.length > 0 && <OrderList orders={data.orders} />}
 
       {data && pages > 1 && (
         <div className={styles.pager}>

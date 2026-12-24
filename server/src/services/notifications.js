@@ -1,5 +1,6 @@
 // Order emails. These must NEVER block or break the payment flow: callers fire
 // them without awaiting, and every failure is caught and logged here.
+import { DELIVERY_TIME } from '../config/constants.js';
 import { getOrderForEmail } from '../repos/orderEmails.js';
 
 const naira = (kobo) =>
@@ -37,12 +38,29 @@ export function customerEmail(order) {
     `Deliver to: ${order.hostel}, room ${order.room}`,
   ];
   const intro = [`Hi ${order.name}, thank you for your order.`];
-  const outro = `We'll call you on ${order.phone} when we arrive.`;
+  const outro = `It will come in ${DELIVERY_TIME}. We'll call you on ${order.phone} when we arrive.`;
   return {
     to: order.email,
     subject: `Your Collared order ${order.reference}`,
     text: [...intro, '', ...lines, '', outro].join('\n'),
     html: htmlPage('Order confirmed', [...intro, outro], lines),
+  };
+}
+
+/** Sent when the owner marks the order as sent. */
+export function orderSentEmail(order) {
+  const intro = [`Hi ${order.name}, your order is on its way.`];
+  const outro = `We'll call you on ${order.phone} when we arrive.`;
+  const lines = [
+    `Order number: ${order.reference}`,
+    ...itemLines(order),
+    `Deliver to: ${order.hostel}, room ${order.room}`,
+  ];
+  return {
+    to: order.email,
+    subject: `Your Collared order ${order.reference} is on its way`,
+    text: [...intro, '', ...lines, '', outro].join('\n'),
+    html: htmlPage('Your order is on its way', [...intro, outro], lines),
   };
 }
 
@@ -63,7 +81,36 @@ export function ownerEmail(order, to) {
   };
 }
 
-export function createNotifier({ pool, mailer, ownerAddress, log }) {
+/** Sent when a customer presses "I've transferred the money". */
+export function transferClaimedEmail(order, { to, adminUrl, stockGone }) {
+  const intro = [
+    `Look for ${naira(order.totalKobo)} from "${order.name}" in your account.`,
+    'If the money came from a different name, contact them before you confirm it.',
+    'Do not deliver until you have seen the money. Then open the order and press "Money received".',
+  ];
+  if (stockGone) {
+    intro.push('Careful: these shirts sold out before they paid. Restock or refund the customer.');
+  }
+  const lines = [
+    `Amount: ${naira(order.totalKobo)}`,
+    `Name on bank account: ${order.name}`,
+    `Phone: ${order.phone}`,
+    ...(order.snapchat ? [`Snapchat: ${order.snapchat}`] : []),
+    `Email: ${order.email}`,
+    `Deliver to: ${order.hostel}, room ${order.room}`,
+    ...itemLines(order),
+    `Order: ${order.reference}`,
+    `Open it: ${adminUrl}/${order.id}`,
+  ];
+  return {
+    to,
+    subject: `Check your account: ${naira(order.totalKobo)} from ${order.name}`,
+    text: [...intro, '', ...lines].join('\n'),
+    html: htmlPage('A customer says they have paid', intro, lines),
+  };
+}
+
+export function createNotifier({ pool, mailer, ownerAddress, adminUrl, log }) {
   async function safeSend(label, msg) {
     try {
       await mailer.send(msg);
@@ -88,6 +135,37 @@ export function createNotifier({ pool, mailer, ownerAddress, log }) {
       }
     },
 
+    /** Bank transfer: ask the owner to check the account. */
+    async transferClaimed(reference, { stockGone = false } = {}) {
+      try {
+        const order = await getOrderForEmail(pool, reference);
+        if (!order) return;
+        const msg = transferClaimedEmail(order, { to: ownerAddress, adminUrl, stockGone });
+        await safeSend(`transfer notice for ${reference}`, msg);
+      } catch (err) {
+        log.error(`Transfer email for ${reference} failed:`, err.message);
+      }
+    },
+
+    /** The owner confirmed the money arrived: send the customer their receipt. */
+    async transferConfirmed(reference) {
+      try {
+        const order = await getOrderForEmail(pool, reference);
+        if (order) await safeSend(`receipt for ${reference}`, customerEmail(order));
+      } catch (err) {
+        log.error(`Receipt for ${reference} failed:`, err.message);
+      }
+    },
+
+    async orderSent(reference) {
+      try {
+        const order = await getOrderForEmail(pool, reference);
+        if (order) await safeSend(`on-its-way notice for ${reference}`, orderSentEmail(order));
+      } catch (err) {
+        log.error(`Sent email for ${reference} failed:`, err.message);
+      }
+    },
+
     /** Alerts the owner to a paid order that needs a manual refund or restock. */
     async needsAttention(reference, reason) {
       await safeSend(`attention notice for ${reference}`, {
@@ -106,5 +184,8 @@ export function createNotifier({ pool, mailer, ownerAddress, log }) {
 
 export const noopNotifier = Object.freeze({
   async orderPaid() {},
+  async transferClaimed() {},
+  async transferConfirmed() {},
+  async orderSent() {},
   async needsAttention() {},
 });

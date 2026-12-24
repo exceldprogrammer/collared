@@ -1,197 +1,122 @@
-/* Product cards from the Home design: flat blush image box, name and price below. */
-.featured,
-.grid {
+/* Shirt card: picture box, then name and price centred underneath. */
+.card {
   display: block;
+  min-width: 0;
+  text-align: center;
   text-decoration: none;
   color: var(--wine);
 }
 
-.featured:hover,
-.grid:hover {
+.card:hover {
   color: var(--wine);
 }
 
-.featuredImage,
-.gridImage {
+.card:focus-visible {
+  outline-offset: 4px;
+}
+
+.image {
   position: relative;
   overflow: hidden;
+  aspect-ratio: 4 / 5;
+  border-radius: 6px;
   background: var(--blush);
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: background-color 150ms;
 }
 
-/* Hover: the image box darkens one step and the name underlines. */
+.image > img {
+  transition: transform 300ms;
+}
+
 @media (hover: hover) {
-  .featured:hover .featuredImage,
-  .grid:hover .gridImage {
-    background: var(--rule);
+  .card:hover .image > img {
+    transform: scale(1.04);
   }
 
-  .featured:hover .featuredName,
-  .grid:hover .gridName {
-    text-decoration: underline;
-    text-underline-offset: 3px;
+  .card:hover .name {
+    color: var(--rose-text);
   }
 }
 
-.featured:focus-visible,
-.grid:focus-visible {
-  outline-offset: 4px;
-  border-radius: 20px;
-}
-
-/* Loading placeholders, same footprint as the real cards. */
-.skeletonLine {
-  height: 14px;
-  margin-top: 10px;
-  border-radius: 7px;
-}
-
-.skeletonName {
-  width: 65%;
-}
-
-.skeletonPrice {
-  width: 35%;
-}
-
-.featured {
-  display: flex;
-  flex-direction: column;
-}
-
-.featuredImage {
-  flex: 1;
-  height: 240px;
-  border-radius: 20px;
+@media (prefers-reduced-motion: reduce) {
+  .image > img {
+    transition: none;
+  }
 }
 
 .newPill {
   position: absolute;
   z-index: 1;
-  left: 14px;
-  top: 14px;
+  left: 10px;
+  top: 10px;
+  padding: 4px 10px;
+  border-radius: 3px;
+  background: var(--rose);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.soldOutPill {
   background: var(--wine);
-  color: var(--paper);
-  font-size: 13px;
-  font-weight: 600;
-  padding: 6px 12px;
-  border-radius: 999px;
+  color: var(--white);
 }
 
-.featuredInfo {
-  padding-top: 12px;
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 12px;
+.soldOut > img {
+  opacity: 0.45;
 }
 
-.featuredName {
-  font-size: 17px;
-  font-weight: 600;
+.name {
+  margin-top: 12px;
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 20px;
 }
 
-.featuredPrice {
-  font-size: 17px;
-  font-weight: 700;
-  white-space: nowrap;
-}
-
-.featuredSizes {
+.price {
   margin-top: 2px;
-  font-size: 14px;
-  color: var(--muted);
-}
-
-.gridImage {
-  height: 180px;
-  border-radius: 16px;
-}
-
-.gridName {
-  margin-top: 10px;
-  font-size: 15px;
-  font-weight: 600;
-  line-height: 20px;
-}
-
-.gridPrice {
   font-size: 15px;
   font-weight: 700;
   line-height: 20px;
+  color: var(--rose-text);
 }
 
-/* Product grid used on Home and /shirts: two columns on phones, more on wider screens. */
+.line {
+  width: 65%;
+  height: 14px;
+  margin: 10px auto 0;
+  border-radius: 7px;
+}
+
+.short {
+  width: 35%;
+}
+
+/* Phones: two across. Tablets: three. Laptops: four. */
 .gridList {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 18px 14px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 22px 14px;
 }
 
 @media (min-width: 640px) {
   .gridList {
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 28px 20px;
+    gap: 32px 20px;
   }
 
-  /* Image boxes follow the card width instead of a fixed height. */
-  .gridImage {
-    height: auto;
-    aspect-ratio: var(--card-ratio, 4 / 5);
-  }
-
-  .gridName,
-  .gridPrice {
+  .name,
+  .price {
     font-size: 16px;
     line-height: 22px;
-  }
-
-  /* The shirt drawing grows with its box, keeping the phone design's proportion.
-     (Photos already fill the box.) */
-  .gridImage > svg {
-    width: 70%;
-    height: auto;
-  }
-}
-
-@media (min-width: 768px) {
-  .featuredImage {
-    height: 380px;
-  }
-
-  .featuredImage > svg {
-    width: auto;
-    height: 76%;
-    aspect-ratio: 1;
-  }
-
-  /* Keep the outline as fine as on phones when the drawing is scaled up. */
-  .featuredImage > svg path {
-    stroke-width: 0.8;
   }
 }
 
 @media (min-width: 1024px) {
   .gridList {
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 36px 24px;
-  }
-
-  .featuredImage {
-    min-height: 420px;
-  }
-
-  .featuredName,
-  .featuredPrice {
-    font-size: 20px;
-  }
-}
-
-@media (min-width: 1600px) {
-  .gridList {
-    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 40px 24px;
   }
 }

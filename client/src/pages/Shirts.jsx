@@ -1,37 +1,66 @@
+import { useSearchParams } from 'react-router-dom';
 import { fetchProducts } from '../lib/api.js';
 import { useAsync } from '../lib/useAsync.js';
-import { Page } from '../components/Page.jsx';
-import { BackButton } from '../components/BackButton.jsx';
-import { CartButton } from '../components/CartButton.jsx';
-import { ThemeToggle } from '../components/ThemeToggle.jsx';
-import { GridCard, GridCardSkeleton } from '../components/ProductCard.jsx';
-import { TONE_CYCLE } from '../components/Icons.jsx';
-import { Status } from '../components/Status.jsx';
+import { COLOURS, hasColour } from '../lib/shirtColours.js';
 import { useDocumentTitle } from '../lib/useDocumentTitle.js';
+import { Page } from '../components/Page.jsx';
+import { GridCard, GridCardSkeleton } from '../components/ProductCard.jsx';
+import { Status } from '../components/Status.jsx';
 import cards from '../components/ProductCard.module.css';
+import buttons from '../components/Buttons.module.css';
 import styles from './Shirts.module.css';
 
-// Not in the designs: built from the Cart page header and the Home grid.
+// All shirts, with the colour and search kept in the address (?colour=blue&q=...)
+// so Home can link to a colour and the back button works.
 export default function Shirts() {
   const { data: products, error, loading } = useAsync(fetchProducts, 'products');
+  const [params, setParams] = useSearchParams();
   useDocumentTitle('All shirts');
+
+  const colour = COLOURS.find((c) => c.key === params.get('colour'))?.key ?? '';
+  const onSale = COLOURS.filter((c) => products?.some((p) => hasColour(p.name, c.key)));
+  const query = params.get('q') ?? '';
+  const words = query.toLowerCase().trim();
+  const shown = products?.filter(
+    (p) => hasColour(p.name, colour) && (!words || p.name.toLowerCase().includes(words)),
+  );
+
+  const update = (key, value) =>
+    setParams(
+      (p) => {
+        if (value) p.set(key, value);
+        else p.delete(key);
+        return p;
+      },
+      { replace: true },
+    );
 
   return (
     <Page>
-      <div className={styles.top}>
-        <BackButton to="/" />
-        <div className={styles.actions}>
-          <ThemeToggle />
-          <CartButton />
+      <h1 className={styles.title}>All shirts</h1>
+
+      <div className={styles.filters}>
+        <input
+          type="search"
+          aria-label="Find a shirt by name"
+          placeholder="Find a shirt"
+          className={styles.search}
+          value={query}
+          onChange={(e) => update('q', e.target.value)}
+        />
+        <div className={styles.chips} role="group" aria-label="Colour">
+          {[{ key: '', label: 'All' }, ...onSale].map((c) => (
+            <button
+              key={c.key}
+              type="button"
+              aria-pressed={colour === c.key}
+              className={`${styles.chip} ${colour === c.key ? styles.chipOn : ''}`}
+              onClick={() => update('colour', c.key)}
+            >
+              {c.label}
+            </button>
+          ))}
         </div>
-      </div>
-      <div className={styles.titleRow}>
-        <h1 className={styles.title}>All shirts</h1>
-        {products && products.length > 0 && (
-          <span className={styles.count}>
-            {products.length} {products.length === 1 ? 'style' : 'styles'}
-          </span>
-        )}
       </div>
 
       {loading && (
@@ -47,12 +76,20 @@ export default function Shirts() {
         </>
       )}
       {error && <Status>Something went wrong loading the shirts. Refresh to try again.</Status>}
-      {products && products.length === 0 && <Status>No shirts right now. Check back soon.</Status>}
+      {products?.length === 0 && <Status>No shirts right now. Check back soon.</Status>}
 
-      {products && products.length > 0 && (
+      {products?.length > 0 && shown.length === 0 && (
+        <div className={styles.none}>
+          <p>No shirts match that.</p>
+          <button type="button" className={buttons.textLink} onClick={() => setParams({})}>
+            Show all shirts
+          </button>
+        </div>
+      )}
+      {shown?.length > 0 && (
         <div className={`${cards.gridList} ${styles.grid}`}>
-          {products.map((p, i) => (
-            <GridCard key={p.id} product={p} tone={TONE_CYCLE[(i + 1) % 3]} />
+          {shown.map((p) => (
+            <GridCard key={p.id} product={p} />
           ))}
         </div>
       )}

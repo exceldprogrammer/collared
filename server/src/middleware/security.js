@@ -56,10 +56,12 @@ function limiter(windowMs, limit, extra = {}) {
 /** Per-IP limits. Pass enabled=false to turn them off (tests only). */
 export function createRateLimits(enabled = true) {
   const off = (_req, _res, next) => next();
-  if (!enabled) return { api: off, createOrder: off, orderStatus: off, login: off };
+  if (!enabled)
+    return { api: off, createOrder: off, claimTransfer: off, orderStatus: off, login: off };
   return {
     api: limiter(5 * MINUTE, 300), // everything else under /api
     createOrder: limiter(15 * MINUTE, 10), // POST /api/orders
+    claimTransfer: limiter(15 * MINUTE, 20), // "I've transferred the money"
     orderStatus: limiter(5 * MINUTE, 120), // confirmation page polling
     login: limiter(15 * MINUTE, 5, { skipSuccessfulRequests: true }), // failed admin logins
   };

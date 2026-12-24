@@ -1,0 +1,112 @@
+.footer {
+  background: var(--petal);
+}
+
+.main {
+  padding: 32px var(--pad);
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.badge {
+  border-radius: 50%;
+  background: #000;
+}
+
+.name {
+  font-family: var(--font-display);
+  font-size: 28px;
+  font-weight: 600;
+  line-height: 30px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.tagline {
+  font-family: var(--font-script);
+  font-size: 20px;
+  line-height: 22px;
+  color: var(--rose-text);
+}
+
+.helpTitle {
+  font-family: var(--font-display);
+  font-size: 22px;
+  line-height: 28px;
+}
+
+.helpText {
+  margin: 4px 0 14px;
+  font-size: 15px;
+  line-height: 22px;
+}
+
+.whatsapp {
+  height: 48px;
+  padding: 0 22px;
+  border-radius: 4px;
+  background: var(--white);
+  color: var(--wine);
+  font-size: 15px;
+  font-weight: 600;
+  text-decoration: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+.whatsapp:hover {
+  background: var(--paper);
+  color: var(--wine);
+}
+
+.bottom {
+  padding: 14px var(--pad);
+  border-top: 1px solid var(--rule-strong);
+  display: flex;
+  gap: 24px;
+  font-size: 14px;
+}
+
+.bottom > :first-child {
+  margin-right: auto;
+}
+
+@media (min-width: 640px) {
+  .main {
+    padding-block: 44px;
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .whatsapp {
+    display: inline-flex;
+  }
+}
+
+@media (min-width: 1024px) {
+  .badge {
+    width: 72px;
+    height: 72px;
+  }
+
+  .name {
+    font-size: 36px;
+    line-height: 40px;
+  }
+
+  .help {
+    width: 48%;
+    padding-left: 48px;
+    border-left: 1px solid var(--rule-strong);
+  }
+}

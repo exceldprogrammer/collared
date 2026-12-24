@@ -11,27 +11,39 @@ import { deleteExpiredSessions } from './repos/admins.js';
 
 const log = createLogger();
 
-// Which Paystack mode is active (never the key itself).
-if (env.paystackMode === 'LIVE') {
+// Which payment method is active (never a key or account number).
+if (env.transferAccount) {
+  log.info(`Payments: bank transfer to ${env.transferAccount.bankName}`);
+  if (!env.transferAccount.accountNumber) {
+    log.warn('Checkout is OFF until TRANSFER_ACCOUNT_NUMBER and TRANSFER_ACCOUNT_NAME are set.');
+  }
+} else if (env.paystackMode === 'LIVE') {
   log.warn('*** Paystack LIVE mode: real payments will be charged. ***');
 } else {
   log.warn('Paystack TEST mode: no real money moves.');
 }
 
-const paystack = createPaystackClient(env.PAYSTACK_SECRET_KEY);
+const paystack = env.transferAccount ? null : createPaystackClient(env.PAYSTACK_SECRET_KEY);
 const images = createCloudinaryStore({
   cloudName: env.CLOUDINARY_CLOUD_NAME,
   apiKey: env.CLOUDINARY_API_KEY,
   apiSecret: env.CLOUDINARY_API_SECRET,
 });
 const mailer = createResendMailer({ apiKey: env.RESEND_API_KEY, from: env.EMAIL_FROM });
-const notifier = createNotifier({ pool, mailer, ownerAddress: env.OWNER_EMAIL, log });
+const notifier = createNotifier({
+  pool,
+  mailer,
+  ownerAddress: env.OWNER_EMAIL,
+  adminUrl: `${env.CLIENT_ORIGIN}/admin/orders`,
+  log,
+});
 
 const app = createApp({
   pool,
   paystack,
   paystackSecret: env.PAYSTACK_SECRET_KEY,
   callbackUrl: env.PAYSTACK_CALLBACK_URL,
+  transferAccount: env.transferAccount,
   clientOrigin: env.CLIENT_ORIGIN,
   images,
   notifier,

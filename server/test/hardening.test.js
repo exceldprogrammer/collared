@@ -27,7 +27,7 @@ describe('security headers', () => {
     expect(csp).toContain("default-src 'self'");
     expect(csp).toContain("style-src 'self' https://fonts.googleapis.com");
     expect(csp).toContain("font-src 'self' https://fonts.gstatic.com");
-    expect(csp).toContain("img-src 'self' https://res.cloudinary.com");
+    expect(csp).toContain("img-src 'self' blob: https://res.cloudinary.com");
     expect(csp).toContain('https://checkout.paystack.com');
     expect(csp).toContain("frame-ancestors 'none'");
     expect(res.headers['x-content-type-options']).toBe('nosniff');
@@ -155,7 +155,7 @@ describe.skipIf(!TEST_DB)('order emails', () => {
     expect(toCustomer.subject).toContain(reference);
     expect(toCustomer.text).toContain('₦17,500');
     expect(toCustomer.text).toContain("We'll call you on 08012345678 when we arrive.");
-    for (const part of ['size M × 2', 'Example Hall A, room B204', '08012345678', 'Ada Test']) {
+    for (const part of ['size M × 2', 'John Hall, room B204', '08012345678', 'Ada Test']) {
       expect(toOwner.text).toContain(part);
     }
   });

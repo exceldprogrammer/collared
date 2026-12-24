@@ -44,7 +44,7 @@ a:hover {
   border: 0;
 }
 
-/* Admin keeps a framed phone-width column; the soft backdrop shows around it. */
+/* The admin login keeps a framed phone-width column; the soft backdrop shows around it. */
 @media (min-width: 520px) {
   html:has([data-page='framed']),
   html:has([data-page='framed']) body {

@@ -108,6 +108,75 @@ describe.skipIf(!TEST_DB)('admin', () => {
       .expect(400);
   });
 
+  it('changes and removes a price; a shirt without one is shown but cannot be bought', async () => {
+    const id = await addProduct(pool, { slug: 'priced', priceKobo: 850000, stock: { M: 3 } });
+    const setPrice = (priceKobo) =>
+      as(request(app).put(`/api/admin/products/${id}/price`)).send({ priceKobo });
+    const order = () =>
+      request(app)
+        .post('/api/orders')
+        .send({ customer, items: [{ productId: id, size: 'M', quantity: 1 }] });
+    await setPrice(0).expect(400);
+    await setPrice(990000).expect(200);
+    await setPrice(null).expect(200);
+
+    const shop = await request(app).get('/api/products').expect(200);
+    expect(shop.body.products[0]).toMatchObject({ id, priceKobo: null });
+    await order().expect(409);
+    expect(await sizeRow(pool, id, 'M')).toEqual({ stock: 3, reserved: 0 });
+
+    await setPrice(700000).expect(200);
+    await order().expect(201);
+    await as(request(app).put('/api/admin/products/999/price'))
+      .send({ priceKobo: null })
+      .expect(404);
+  });
+
+  it('marks a shirt sold out so nobody can buy it, and keeps its stock', async () => {
+    const mark = (soldOut) =>
+      as(request(app).put(`/api/admin/products/${id}/sold-out`)).send({ soldOut });
+    const id = await addProduct(pool, { slug: 'switch', stock: { M: 5 } });
+    const order = () =>
+      request(app)
+        .post('/api/orders')
+        .set('Origin', ORIGIN)
+        .send({ customer, items: [{ productId: id, size: 'M', quantity: 1 }] });
+    const listed = async () =>
+      (await request(app).get('/api/products')).body.products.find((p) => p.id === id);
+    expect((await listed()).soldOut).toBe(false);
+
+    await mark('yes').expect(400);
+    await mark(true).expect(200);
+    expect((await listed()).soldOut).toBe(true);
+    const page = await request(app).get('/api/products/switch').expect(200);
+    expect(page.body.product.sizes.every((s) => s.available === 0)).toBe(true);
+    const cart = await request(app).get(`/api/products/lookup?ids=${id}`).expect(200);
+    expect(cart.body.products[0].sizes.every((s) => s.available === 0)).toBe(true);
+    await order().expect(409);
+    expect(await sizeRow(pool, id, 'M')).toEqual({ stock: 5, reserved: 0 });
+
+    await mark(false).expect(200);
+    await order().expect(201);
+  });
+
+  it('charges delivery once per order, however many shirts are in it', async () => {
+    const one = await addProduct(pool, { slug: 'five-a', stock: { M: 9 } });
+    const two = await addProduct(pool, { slug: 'five-b', stock: { L: 9 } });
+    const total = async (items) => {
+      const made = await request(app).post('/api/orders').send({ customer, items }).expect(201);
+      const { body } = await request(app).get(`/api/orders/${made.body.reference}`).expect(200);
+      return [body.order.subtotalKobo, body.order.deliveryKobo, body.order.totalKobo];
+    };
+    const five = [4250000, 50000, 4300000];
+    expect(await total([{ productId: one, size: 'M', quantity: 5 }])).toEqual(five);
+    expect(
+      await total([
+        { productId: one, size: 'M', quantity: 2 },
+        { productId: two, size: 'L', quantity: 3 },
+      ]),
+    ).toEqual(five);
+  });
+
   it('will not lower stock below what unpaid orders are holding', async () => {
     const id = await addProduct(pool, { slug: 'held', stock: { M: 3 } });
     await request(app)
@@ -142,6 +211,61 @@ describe.skipIf(!TEST_DB)('admin', () => {
     const tooBig = await up(big, 'big.jpg').expect(400);
     expect(tooBig.body.error).toBe('Images must be 5MB or smaller.');
     expect(images.uploads).toHaveLength(3);
+  });
+
+  it('says so when the photo store refuses a photo, and saves nothing', async () => {
+    const id = await addProduct(pool, { slug: 'no-store' });
+    const { upload } = images;
+    images.upload = async () => {
+      throw new Error('bad key');
+    };
+    try {
+      const res = await as(request(app).post(`/api/admin/products/${id}/images`))
+        .attach('image', JPEG, 'a.jpg')
+        .expect(502);
+      expect(res.body.error).toMatch(/Cloudinary/);
+    } finally {
+      images.upload = upload;
+    }
+    const { body } = await as(request(app).get(`/api/admin/products/${id}`)).expect(200);
+    expect(body.product.images).toEqual([]);
+  });
+
+  it('deletes a shirt nobody ordered, along with its photos', async () => {
+    const id = await addProduct(pool, { slug: 'gone', stock: { M: 1 } });
+    await as(request(app).post(`/api/admin/products/${id}/images`))
+      .attach('image', JPEG, 'a.jpg')
+      .expect(201);
+
+    // A valid session without the CSRF token is not enough.
+    await request(app)
+      .delete(`/api/admin/products/${id}`)
+      .set('Cookie', auth.cookie)
+      .set('Origin', ORIGIN)
+      .expect(403);
+
+    const res = await as(request(app).delete(`/api/admin/products/${id}`)).expect(200);
+    expect(res.body.outcome).toBe('deleted');
+    expect(images.removed).toEqual(['collared/t1']);
+    await as(request(app).get(`/api/admin/products/${id}`)).expect(404);
+    await as(request(app).delete(`/api/admin/products/${id}`)).expect(404);
+  });
+
+  it('hides a shirt that has orders instead of deleting it', async () => {
+    const id = await addProduct(pool, { slug: 'ordered', stock: { M: 3 } });
+    await request(app)
+      .post('/api/orders')
+      .send({ customer, items: [{ productId: id, size: 'M', quantity: 1 }] })
+      .expect(201);
+    const res = await as(request(app).delete(`/api/admin/products/${id}`)).expect(200);
+    expect(res.body.outcome).toBe('hidden');
+
+    const shop = await request(app).get('/api/products').expect(200);
+    expect(shop.body.products).toHaveLength(0);
+    const kept = await as(request(app).get(`/api/admin/products/${id}`)).expect(200);
+    expect(kept.body.product.isActive).toBe(false);
+    const orders = await as(request(app).get('/api/admin/orders')).expect(200);
+    expect(orders.body.orders).toHaveLength(1);
   });
 
   it('deletes and reorders images', async () => {

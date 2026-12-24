@@ -3,10 +3,10 @@ import { Link, useParams } from 'react-router-dom';
 import { fetchProduct } from '../lib/api.js';
 import { useAsync } from '../lib/useAsync.js';
 import { useCart } from '../lib/cart.jsx';
-import { formatNaira } from '../lib/money.js';
+import { formatNaira, formatPrice } from '../lib/money.js';
+import { DELIVERY_TIME, WHATSAPP_URL } from '../lib/config.js';
 import { Page } from '../components/Page.jsx';
 import { BackButton } from '../components/BackButton.jsx';
-import { CartButton } from '../components/CartButton.jsx';
 import { ProductImage } from '../components/ProductImage.jsx';
 import { SizeChips } from '../components/SizeChips.jsx';
 import { BottomBar } from '../components/BottomBar.jsx';
@@ -29,8 +29,7 @@ export default function Product() {
     return (
       <Page>
         <div className={styles.plainTop}>
-          <BackButton to="/" />
-          <CartButton />
+          <BackButton to="/shirts" />
         </div>
         {loading && <Status>Loading…</Status>}
         {error && <Status>Something went wrong. Try again.</Status>}
@@ -65,6 +64,8 @@ function ProductView({ product }) {
 
   const images = product.images;
   const current = images[photo];
+  const soldOut = product.sizes.every((s) => s.available <= 0);
+  const forSale = product.priceKobo !== null && !soldOut;
 
   function onPointerDown(e) {
     swipeStart.current = e.clientX;
@@ -106,16 +107,9 @@ function ProductView({ product }) {
             onPointerUp={onPointerUp}
             onPointerCancel={() => (swipeStart.current = null)}
           >
-            <ProductImage
-              url={current?.url}
-              alt={product.name}
-              silhouetteSize={280}
-              tone="pink"
-              strokeWidth={1}
-            />
+            <ProductImage url={current?.url} alt={product.name} />
             <div className={styles.overlay}>
-              <BackButton to="/" filled />
-              <CartButton />
+              <BackButton to="/shirts" filled />
             </div>
             {images.length > 0 && (
               <span className={styles.counter}>
@@ -146,7 +140,7 @@ function ProductView({ product }) {
           <div className={styles.info}>
             <div className={styles.nameRow}>
               <h1 className={styles.name}>{product.name}</h1>
-              <span className={styles.price}>{formatNaira(product.priceKobo)}</span>
+              <span className={styles.price}>{formatPrice(product.priceKobo)}</span>
             </div>
             {product.description && <p className={styles.description}>{product.description}</p>}
           </div>
@@ -168,45 +162,65 @@ function ProductView({ product }) {
 
           <div className={styles.delivery}>
             <HostelIcon />
-            <span>Delivered to your hostel room for ₦500</span>
+            <span>Delivered to your hostel room in {DELIVERY_TIME} for ₦500</span>
           </div>
 
-          <BottomBar className={styles.buyBar}>
-            {toast && (
-              <div key={toast.id} className={styles.toast}>
-                <span className={styles.toastCheck} aria-hidden="true">
-                  <svg
-                    width="14"
-                    height="14"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="3"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  >
-                    <path d="M5 12l5 5 9-10" />
-                  </svg>
-                </span>
-                <span className={styles.toastText}>{toast.text}</span>
-                <Link to="/cart" className={styles.toastLink}>
-                  View cart
-                </Link>
+          {forSale ? (
+            <BottomBar className={styles.buyBar}>
+              {toast && (
+                <div key={toast.id} className={styles.toast}>
+                  <span className={styles.toastCheck} aria-hidden="true">
+                    <svg
+                      width="14"
+                      height="14"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="3"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    >
+                      <path d="M5 12l5 5 9-10" />
+                    </svg>
+                  </span>
+                  <span className={styles.toastText}>{toast.text}</span>
+                  <Link to="/cart" className={styles.toastLink}>
+                    View cart
+                  </Link>
+                </div>
+              )}
+              <div className={styles.barInfo}>
+                <span className={styles.barPrice}>{formatNaira(product.priceKobo)}</span>
+                <span className={styles.barSize}>{size ? `Size ${size}` : 'Pick a size'}</span>
               </div>
-            )}
-            <div className={styles.barInfo}>
-              <span className={styles.barPrice}>{formatNaira(product.priceKobo)}</span>
-              <span className={styles.barSize}>{size ? `Size ${size}` : 'Pick a size'}</span>
+              <button
+                type="button"
+                className={`${buttons.primary} ${styles.addButton}`}
+                disabled={!size}
+                onClick={addToCart}
+              >
+                Add to cart
+              </button>
+            </BottomBar>
+          ) : (
+            <div className={styles.notForSale}>
+              <p>
+                {soldOut
+                  ? 'This shirt is sold out right now. Check back soon.'
+                  : "You can't buy this shirt yet. The price is coming soon."}
+              </p>
+              {WHATSAPP_URL && (
+                <a
+                  href={WHATSAPP_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={buttons.outline}
+                >
+                  {soldOut ? 'Ask on WhatsApp' : 'Ask for the price on WhatsApp'}
+                </a>
+              )}
             </div>
-            <button
-              type="button"
-              className={`${buttons.primary} ${styles.addButton}`}
-              disabled={!size}
-              onClick={addToCart}
-            >
-              Add to cart
-            </button>
-          </BottomBar>
+          )}
         </div>
       </div>
 

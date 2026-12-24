@@ -5,6 +5,7 @@ import { checkoutSchema, fieldErrors } from '../domain/checkoutSchema.js';
 import {
   createPendingOrder,
   cancelPendingOrder,
+  claimTransfer,
   getOrderForConfirmation,
   OrderError,
 } from '../repos/orders.js';
@@ -12,7 +13,11 @@ import {
 // CLRD- is the current prefix; TOBA- is accepted so orders from before the rename still resolve.
 const referenceParams = z.object({ reference: z.string().regex(/^(?:CLRD|TOBA)-[0-9a-f]{16}$/) });
 
-export function ordersRouter({ pool, paystack, callbackUrl, log }) {
+/**
+ * transferAccount ({ bankName, accountNumber, accountName }) is set when customers
+ * pay by bank transfer; when it is undefined they pay on Paystack's page instead.
+ */
+export function ordersRouter({ pool, paystack, callbackUrl, transferAccount, notifier, log }) {
   const router = Router();
 
   router.post('/', async (req, res) => {
@@ -25,6 +30,13 @@ export function ordersRouter({ pool, paystack, callbackUrl, log }) {
       });
     }
 
+    if (transferAccount && !transferAccount.accountNumber) {
+      log.error('Checkout is off: set TRANSFER_ACCOUNT_NUMBER and TRANSFER_ACCOUNT_NAME');
+      return res
+        .status(503)
+        .json({ error: 'Payment is not set up yet. Please try again later.', requestId: req.id });
+    }
+
     let order;
     try {
       order = await createPendingOrder(pool, parsed.data);
@@ -33,6 +45,11 @@ export function ordersRouter({ pool, paystack, callbackUrl, log }) {
         return res.status(409).json({ error: err.message, requestId: req.id });
       }
       throw err;
+    }
+
+    if (transferAccount) {
+      log.info(`[${req.id}] Order ${order.reference} created, awaiting transfer`);
+      return res.status(201).json({ reference: order.reference });
     }
 
     try {
@@ -57,8 +74,33 @@ export function ordersRouter({ pool, paystack, callbackUrl, log }) {
     const order = await getOrderForConfirmation(pool, req.valid.params.reference);
     if (!order) return res.status(404).json({ error: 'Not found.', requestId: req.id });
     res.set('Cache-Control', 'no-store');
-    res.json({ order });
+    // The account to pay into, only while the order is waiting for payment.
+    const transfer = order.status === 'pending_payment' ? transferAccount : undefined;
+    res.json({ order: { ...order, transfer } });
   });
+
+  // "I've transferred the money". Tells the owner to check; never marks it paid.
+  router.post(
+    '/:reference/transferred',
+    validate({ params: referenceParams }),
+    async (req, res) => {
+      const { reference } = req.valid.params;
+      const result = transferAccount ? await claimTransfer(pool, reference) : null;
+      if (result === null) return res.status(404).json({ error: 'Not found.', requestId: req.id });
+      if (result === 'closed') {
+        return res.status(409).json({
+          error: 'This order was cancelled. Message us if you have already paid.',
+          requestId: req.id,
+        });
+      }
+      if (result !== 'already') {
+        log.info(`[${req.id}] Transfer reported for ${reference}: ${result}`);
+        // Not awaited: a slow email provider must not hold up the customer.
+        notifier.transferClaimed(reference, { stockGone: result === 'stock_gone' }).catch(() => {});
+      }
+      res.json({ ok: true });
+    },
+  );
 
   return router;
 }

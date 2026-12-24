@@ -3,6 +3,7 @@ import { requireAdmin, SESSION_COOKIE, sessionCookieOptions } from '../../middle
 import { deleteSession } from '../../repos/admins.js';
 import { adminProductsRouter } from './products.js';
 import { adminOrdersRouter } from './orders.js';
+import { adminCustomersRouter } from './customers.js';
 
 /**
  * Everything under /api/admin. requireAdmin is registered FIRST, so every
@@ -10,7 +11,7 @@ import { adminOrdersRouter } from './orders.js';
  * state-changing ones also need the same Origin and the CSRF token.
  * test/adminAuth.test.js fails if any admin route is reachable without it.
  */
-export function adminRouter({ pool, images, clientOrigin, log }) {
+export function adminRouter({ pool, images, clientOrigin, notifier, log }) {
   const router = Router();
   router.use(requireAdmin({ pool, clientOrigin }));
 
@@ -27,7 +28,8 @@ export function adminRouter({ pool, images, clientOrigin, log }) {
   });
 
   router.use('/products', adminProductsRouter({ pool, images, log }));
-  router.use('/orders', adminOrdersRouter({ pool, log }));
+  router.use('/orders', adminOrdersRouter({ pool, notifier, log }));
+  router.use('/customers', adminCustomersRouter({ pool }));
 
   return router;
 }

@@ -2,7 +2,7 @@
 import crypto from 'node:crypto';
 import { withTransaction } from '../db/pool.js';
 import { DELIVERY_FEE_KOBO, PENDING_ORDER_TTL_MINUTES } from '../config/constants.js';
-import { assertTransition } from '../domain/orderStatus.js';
+import { assertTransition, canTransition } from '../domain/orderStatus.js';
 
 export class OrderError extends Error {
   constructor(code, message) {
@@ -42,7 +42,8 @@ export async function createPendingOrder(pool, { customer, items }) {
   return withTransaction(pool, async (client) => {
     const ids = [...new Set(items.map((l) => l.productId))];
     const { rows: products } = await client.query(
-      `SELECT id, name, price_kobo FROM products WHERE id = ANY($1::int[]) AND is_active`,
+      `SELECT id, name, price_kobo, sold_out FROM products
+        WHERE id = ANY($1::int[]) AND is_active AND price_kobo IS NOT NULL`,
       [ids],
     );
     if (products.length !== ids.length) {
@@ -53,9 +54,9 @@ export async function createPendingOrder(pool, { customer, items }) {
     const { find } = await lockSizeRows(client, items);
     for (const line of items) {
       const row = find(line);
-      const available = row ? row.stock - row.reserved : 0;
+      const { name, sold_out: soldOut } = productById.get(line.productId);
+      const available = row && !soldOut ? row.stock - row.reserved : 0;
       if (available < line.quantity) {
-        const name = productById.get(line.productId).name;
         throw new OrderError(
           'out_of_stock',
           `Sorry, ${name} in size ${line.size} just sold out. Update your cart and try again.`,
@@ -79,15 +80,16 @@ export async function createPendingOrder(pool, { customer, items }) {
     const reference = newReference();
 
     const { rows } = await client.query(
-      `INSERT INTO orders (reference, status, customer_name, phone, email, hostel, room,
+      `INSERT INTO orders (reference, status, customer_name, phone, snapchat, email, hostel, room,
                            subtotal_kobo, delivery_kobo, total_kobo, expires_at)
-       VALUES ($1, 'pending_payment', $2, $3, $4, $5, $6, $7, $8, $9,
-               now() + make_interval(mins => $10))
+       VALUES ($1, 'pending_payment', $2, $3, $4, $5, $6, $7, $8, $9, $10,
+               now() + make_interval(mins => $11))
        RETURNING id`,
       [
         reference,
         customer.name,
         customer.phone,
+        customer.snapchat,
         customer.email,
         customer.hostel,
         customer.room,
@@ -130,12 +132,12 @@ async function releaseReservation(client, items) {
   }
 }
 
-/** Move a pending order to cancelled/expired and give its reserved stock back. */
-async function closePendingOrder(client, orderId, newStatus) {
-  assertTransition('pending_payment', newStatus);
+/** Move an unpaid order to cancelled/expired and give its reserved stock back. */
+async function closeUnpaidOrder(client, orderId, newStatus, from = 'pending_payment') {
+  assertTransition(from, newStatus);
   const { rowCount } = await client.query(
-    `UPDATE orders SET status = $2 WHERE id = $1 AND status = 'pending_payment'`,
-    [orderId, newStatus],
+    `UPDATE orders SET status = $2 WHERE id = $1 AND status = $3`,
+    [orderId, newStatus, from],
   );
   if (rowCount === 1) await releaseReservation(client, await getItems(client, orderId));
   return rowCount === 1;
@@ -143,7 +145,109 @@ async function closePendingOrder(client, orderId, newStatus) {
 
 /** Used when Paystack initialise fails right after the order was created. */
 export async function cancelPendingOrder(pool, orderId) {
-  return withTransaction(pool, (client) => closePendingOrder(client, orderId, 'cancelled'));
+  return withTransaction(pool, (client) => closeUnpaidOrder(client, orderId, 'cancelled'));
+}
+
+/** True if every line of an order whose hold ran out could still be supplied. */
+function stockStillFree(items, find) {
+  return items.every((it) => {
+    const row = find({ productId: it.product_id, size: it.size });
+    return row && row.stock - row.reserved >= it.quantity;
+  });
+}
+
+const lockItems = (client, items) =>
+  lockSizeRows(
+    client,
+    items.map((i) => ({ productId: i.product_id, size: i.size })),
+  );
+
+/**
+ * Turn an order's stock into sold stock. Reserved units are used up; an expired
+ * order has none, so it takes free stock if there is still enough.
+ * Returns false (changing nothing) if the stock is gone. Call with the order locked.
+ */
+async function sellStock(client, order) {
+  const items = await getItems(client, order.id);
+  const { find } = await lockItems(client, items);
+  const held = order.status !== 'expired';
+  if (!held && !stockStillFree(items, find)) return false;
+  for (const it of items) {
+    await client.query(
+      `UPDATE product_sizes SET stock = stock - $3, reserved = reserved - $4
+        WHERE product_id = $1 AND size = $2`,
+      [it.product_id, it.size, it.quantity, held ? it.quantity : 0],
+    );
+  }
+  return true;
+}
+
+/**
+ * The customer says they have sent the bank transfer. This does NOT mark the
+ * order paid: only the owner can, after checking the account. The stock stays
+ * held until then. Safe to call twice.
+ * Returns 'claimed' | 'already' | 'stock_gone' | 'closed' | null (no such order).
+ */
+export async function claimTransfer(pool, reference) {
+  return withTransaction(pool, async (client) => {
+    const { rows } = await client.query(
+      `SELECT id, status, transfer_claimed_at FROM orders WHERE reference = $1 FOR UPDATE`,
+      [reference],
+    );
+    const order = rows[0];
+    if (!order) return null;
+    if (order.transfer_claimed_at || ['paid', 'sent', 'delivered'].includes(order.status))
+      return 'already';
+    if (!canTransition(order.status, 'transfer_claimed')) return 'closed';
+
+    if (order.status === 'expired') {
+      // They paid after the hold ran out: hold the stock again if it is still free.
+      const items = await getItems(client, order.id);
+      const { find } = await lockItems(client, items);
+      if (!stockStillFree(items, find)) {
+        await client.query(`UPDATE orders SET transfer_claimed_at = now() WHERE id = $1`, [
+          order.id,
+        ]);
+        return 'stock_gone';
+      }
+      for (const it of items) {
+        await client.query(
+          `UPDATE product_sizes SET reserved = reserved + $3 WHERE product_id = $1 AND size = $2`,
+          [it.product_id, it.size, it.quantity],
+        );
+      }
+    }
+    await client.query(
+      `UPDATE orders SET status = 'transfer_claimed', transfer_claimed_at = now() WHERE id = $1`,
+      [order.id],
+    );
+    return 'claimed';
+  });
+}
+
+/**
+ * The owner has seen the money in the bank account.
+ * Returns { result: 'paid' | 'stock_gone' | 'not_allowed', reference }.
+ */
+export async function confirmTransfer(pool, id) {
+  return withTransaction(pool, async (client) => {
+    const { rows } = await client.query(
+      `SELECT id, reference, status FROM orders WHERE id = $1 FOR UPDATE`,
+      [id],
+    );
+    const order = rows[0];
+    if (!order || !canTransition(order.status, 'paid')) return { result: 'not_allowed' };
+    if (!(await sellStock(client, order))) return { result: 'stock_gone' };
+    await client.query(`UPDATE orders SET status = 'paid', paid_at = now() WHERE id = $1`, [id]);
+    return { result: 'paid', reference: order.reference };
+  });
+}
+
+/** The money never arrived: cancel the order and put its shirts back on sale. */
+export async function rejectTransfer(pool, id) {
+  return withTransaction(pool, (client) =>
+    closeUnpaidOrder(client, id, 'cancelled', 'transfer_claimed'),
+  );
 }
 
 /**
@@ -158,7 +262,7 @@ export async function expireStaleOrders(pool) {
         ORDER BY id
           FOR UPDATE SKIP LOCKED`,
     );
-    for (const r of rows) await closePendingOrder(client, r.id, 'expired');
+    for (const r of rows) await closeUnpaidOrder(client, r.id, 'expired');
     return rows.length;
   });
 }
@@ -198,44 +302,16 @@ export async function applyVerifiedPayment(pool, { reference, eventId, payment, 
       return 'amount_mismatch';
     }
 
-    if (order.status === 'paid' || order.status === 'delivered') return 'already_paid';
+    if (['paid', 'sent', 'delivered'].includes(order.status)) return 'already_paid';
 
-    const items = await getItems(client, order.id);
-    const { find } = await lockSizeRows(
-      client,
-      items.map((i) => ({ productId: i.product_id, size: i.size })),
-    );
-
-    if (order.status === 'pending_payment') {
-      // Reserved stock becomes sold stock.
-      for (const it of items) {
-        await client.query(
-          `UPDATE product_sizes SET stock = stock - $3, reserved = reserved - $3
-            WHERE product_id = $1 AND size = $2`,
-          [it.product_id, it.size, it.quantity],
-        );
-      }
-    } else if (order.status === 'expired') {
-      // Paid after the 30-minute hold ran out, so the reservation was released.
-      // Take the stock now if it is still free; otherwise flag for a manual refund.
-      const enough = items.every((it) => {
-        const row = find({ productId: it.product_id, size: it.size });
-        return row && row.stock - row.reserved >= it.quantity;
-      });
-      if (!enough) {
-        log.error(
-          `NEEDS ATTENTION: ${reference} was paid after expiry but stock is gone. Refund or restock.`,
-        );
-        return 'needs_attention';
-      }
-      for (const it of items) {
-        await client.query(
-          `UPDATE product_sizes SET stock = stock - $3 WHERE product_id = $1 AND size = $2`,
-          [it.product_id, it.size, it.quantity],
-        );
-      }
-    } else {
+    if (!canTransition(order.status, 'paid')) {
       log.error(`NEEDS ATTENTION: ${reference} was paid while ${order.status}. Refund it.`);
+      return 'needs_attention';
+    }
+    if (!(await sellStock(client, order))) {
+      log.error(
+        `NEEDS ATTENTION: ${reference} was paid after expiry but stock is gone. Refund or restock.`,
+      );
       return 'needs_attention';
     }
 
@@ -252,7 +328,8 @@ export async function applyVerifiedPayment(pool, { reference, eventId, payment, 
 /** Only what the confirmation page needs. Looked up by the unguessable reference. */
 export async function getOrderForConfirmation(pool, reference) {
   const { rows } = await pool.query(
-    `SELECT id, reference, status, phone, hostel, room, subtotal_kobo, delivery_kobo, total_kobo
+    `SELECT id, reference, status, phone, hostel, room, subtotal_kobo, delivery_kobo, total_kobo,
+            transfer_claimed_at
        FROM orders WHERE reference = $1`,
     [reference],
   );
@@ -262,6 +339,7 @@ export async function getOrderForConfirmation(pool, reference) {
   return {
     reference: o.reference,
     status: o.status,
+    transferClaimed: o.transfer_claimed_at !== null,
     phone: o.phone,
     hostel: o.hostel,
     room: o.room,

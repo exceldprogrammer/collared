@@ -6,7 +6,7 @@
 
 .code {
   font-family: var(--font-display);
-  font-weight: 900;
+  font-weight: 500;
   font-size: 96px;
   line-height: 0.9;
   color: var(--pink);
@@ -15,7 +15,7 @@
 .title {
   margin: 12px 0 0;
   font-family: var(--font-display);
-  font-weight: 900;
+  font-weight: 500;
   font-size: 40px;
   line-height: 42px;
 }

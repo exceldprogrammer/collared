@@ -115,7 +115,7 @@ export const customer = {
   name: 'Ada Test',
   phone: '08012345678',
   email: 'ada@example.com',
-  hostel: 'Example Hall A',
+  hostel: 'John Hall',
   room: 'B204',
 };
 

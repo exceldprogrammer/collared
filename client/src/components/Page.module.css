@@ -11,6 +11,14 @@
   flex-direction: column;
 }
 
+.content {
+  flex: 1;
+  width: 100%;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+}
+
 .narrow {
   max-width: 680px;
 }

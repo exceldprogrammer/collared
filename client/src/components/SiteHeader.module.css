@@ -1,0 +1,230 @@
+.header {
+  position: relative;
+  z-index: 5;
+  background: var(--paper);
+}
+
+.notice {
+  padding: 8px var(--pad);
+  background: var(--petal);
+  display: flex;
+  justify-content: center;
+  font-size: 13px;
+  line-height: 18px;
+}
+
+.noticeExtra {
+  display: none;
+}
+
+/* Phone: menu, brand, cart. */
+.bar {
+  padding: 10px 12px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.icon {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--wine);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.search {
+  display: none;
+}
+
+.brand {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--wine);
+  text-decoration: none;
+}
+
+.badge {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: #000;
+}
+
+.brandName {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 24px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.tagline {
+  display: none;
+  font-family: var(--font-script);
+  font-size: 18px;
+  line-height: 18px;
+  color: var(--rose-text);
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+}
+
+/* Small phones: a smaller name, so it never runs under the icons. */
+@media (max-width: 389px) {
+  .brand {
+    gap: 8px;
+  }
+
+  .badge {
+    width: 32px;
+    height: 32px;
+  }
+
+  .brandName {
+    font-size: 16px;
+    letter-spacing: 0.03em;
+  }
+}
+
+@media (max-width: 319px) {
+  .badge {
+    display: none;
+  }
+}
+
+.nav {
+  display: none;
+}
+
+.nav a {
+  color: var(--wine);
+  text-decoration: none;
+}
+
+/* The open menu drops down over the page. */
+.navOpen {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  padding: 4px 20px 16px;
+  background: var(--paper);
+  border-bottom: 1px solid var(--rule);
+  box-shadow: 0 16px 24px rgb(61 15 36 / 0.12);
+  display: flex;
+  flex-direction: column;
+}
+
+.navOpen a {
+  padding: 15px 0;
+  border-bottom: 1px solid var(--rule);
+  font-size: 17px;
+  font-weight: 500;
+}
+
+.navOpen a:last-child {
+  border-bottom: 0;
+}
+
+.nav a[aria-current='page'] {
+  color: var(--rose-text);
+  font-weight: 700;
+}
+
+/* Tablet: the full brand and notice bar, still with a menu button. */
+@media (min-width: 640px) {
+  .notice {
+    justify-content: space-between;
+  }
+
+  .noticeExtra {
+    display: inline;
+  }
+
+  .bar {
+    padding: 14px var(--pad);
+    gap: 10px;
+  }
+
+  .menuButton {
+    margin-left: -10px;
+  }
+
+  .badge {
+    width: 52px;
+    height: 52px;
+  }
+
+  .brandName {
+    font-size: 28px;
+    line-height: 30px;
+  }
+
+  .tagline {
+    display: block;
+  }
+
+  .search {
+    display: flex;
+  }
+
+  .actions {
+    gap: 6px;
+  }
+
+  .navOpen {
+    padding-inline: var(--pad);
+  }
+}
+
+/* Laptop: links in a row. */
+@media (min-width: 1024px) {
+  .menuButton {
+    display: none;
+  }
+
+  .brand {
+    flex: 1 0 0;
+  }
+
+  .actions {
+    flex: 1 0 0;
+    justify-content: flex-end;
+  }
+
+  .nav {
+    position: static;
+    padding: 0;
+    border: 0;
+    box-shadow: none;
+    display: flex;
+    flex-direction: row;
+    gap: 40px;
+  }
+
+  .nav a {
+    padding: 10px 0;
+    border: 0;
+    font-size: 15px;
+    font-weight: 500;
+  }
+
+  .nav a:hover {
+    color: var(--rose-text);
+  }
+}

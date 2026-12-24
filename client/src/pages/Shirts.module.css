@@ -1,60 +1,110 @@
-.top {
-  padding: 12px 12px 0;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
+.title {
+  margin: 24px 20px 0;
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: 34px;
+  line-height: 40px;
 }
 
-.actions {
+.filters {
+  margin-top: 16px;
   display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.titleRow {
-  margin: 4px 20px 0;
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
+  flex-direction: column;
   gap: 12px;
 }
 
-.count {
-  font-size: 15px;
-  color: var(--muted);
+.search {
+  height: 48px;
+  margin: 0 20px;
+  padding: 0 14px;
+  border: 1.5px solid var(--rule);
+  border-radius: 4px;
+  background: var(--white);
+  color: var(--wine);
+  font-size: 16px;
 }
 
-.title {
-  margin: 0;
-  font-family: var(--font-display);
-  font-weight: 900;
-  font-size: 44px;
-  line-height: 44px;
+/* Phone: colours scroll sideways. */
+.chips {
+  padding: 2px 20px;
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.chip {
+  flex: none;
+  height: 44px;
+  padding: 0 18px;
+  border: 1.5px solid var(--rule);
+  border-radius: 22px;
+  background: var(--white);
+  color: var(--wine);
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.chip:hover {
+  border-color: var(--rose);
+}
+
+.chipOn {
+  border-color: var(--rose);
+  background: var(--rose);
+  color: #fff;
+}
+
+.none {
+  padding: 40px 20px 64px;
+  text-align: center;
+  font-size: 16px;
+}
+
+.none button {
+  font-size: 16px;
 }
 
 .grid {
-  margin: 20px 20px 32px;
+  margin: 24px 20px 48px;
 }
 
-@media (min-width: 768px) {
-  .top {
-    padding: 20px calc(var(--pad) - 8px) 0;
-  }
-
-  .titleRow {
-    margin: 20px var(--pad) 0;
-  }
-
+@media (min-width: 640px) {
   .title {
-    font-size: clamp(64px, 8vw, 104px);
-    line-height: 0.95;
+    margin: 40px var(--pad) 0;
+    font-size: clamp(44px, 5vw, 60px);
+    line-height: 1.1;
   }
 
-  .count {
-    font-size: 17px;
+  .filters {
+    margin: 24px var(--pad) 0;
+    gap: 16px;
+  }
+
+  .search {
+    margin: 0;
+  }
+
+  .chips {
+    padding: 2px;
   }
 
   .grid {
-    margin: 40px var(--pad) 72px;
+    margin: 32px var(--pad) 72px;
+  }
+}
+
+/* Laptops: search and colours share one row. */
+@media (min-width: 1024px) {
+  .filters {
+    flex-direction: row-reverse;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .search {
+    flex: 0 1 280px;
+    min-width: 0;
   }
 }

@@ -5,15 +5,8 @@
   display: contents;
 }
 
-.top {
-  padding: 12px 12px 0;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-
 .titleRow {
-  padding: 4px 20px 0;
+  padding: 24px 20px 0;
   display: flex;
   align-items: baseline;
   justify-content: space-between;
@@ -22,9 +15,9 @@
 .title {
   margin: 0;
   font-family: var(--font-display);
-  font-weight: 900;
-  font-size: 44px;
-  line-height: 44px;
+  font-weight: 500;
+  font-size: 34px;
+  line-height: 40px;
 }
 
 .count {
@@ -35,7 +28,7 @@
 .emptyState {
   margin: 32px 20px 0;
   padding: 32px 20px;
-  border-radius: 20px;
+  border-radius: 8px;
   background: var(--blush);
   display: flex;
   flex-direction: column;
@@ -46,7 +39,7 @@
 .emptyIcon {
   width: 56px;
   height: 56px;
-  border-radius: 28px;
+  border-radius: 8px;
   background: var(--paper);
   display: flex;
   align-items: center;
@@ -56,7 +49,7 @@
 .empty {
   margin: 14px 0 0;
   font-family: var(--font-display);
-  font-weight: 800;
+  font-weight: 500;
   font-size: 26px;
   line-height: 28px;
 }
@@ -192,8 +185,7 @@
   position: sticky;
   bottom: 0;
   z-index: 1;
-  background: var(--pink);
-  color: var(--on-pink);
+  background: var(--petal);
   padding: 14px 20px 16px;
   display: flex;
   align-items: center;
@@ -212,7 +204,7 @@
 
 .totalValue {
   font-family: var(--font-display);
-  font-weight: 900;
+  font-weight: 500;
   font-size: 30px;
   line-height: 32px;
 }
@@ -221,25 +213,15 @@
   flex: 1;
 }
 
-/* On the pink bar the button stays dark in both themes. */
-.totalBar .checkout {
-  background: var(--on-pink);
-  color: var(--on-pink-inverse);
-}
-
 /* ---------- Tablets ---------- */
 @media (min-width: 768px) {
-  .top {
-    padding: 20px calc(var(--pad) - 8px) 0;
-  }
-
   .titleRow {
-    padding: 20px var(--pad) 0;
+    padding: 40px var(--pad) 0;
   }
 
   .title {
-    font-size: clamp(64px, 8vw, 104px);
-    line-height: 0.95;
+    font-size: clamp(44px, 5vw, 60px);
+    line-height: 1.1;
   }
 
   .count {
@@ -249,7 +231,7 @@
   .emptyState {
     margin: 40px var(--pad) 0;
     padding: 64px 32px;
-    border-radius: 28px;
+    border-radius: 8px;
   }
 
   .emptyButton {
@@ -269,7 +251,7 @@
   .image {
     width: 120px;
     height: 144px;
-    border-radius: 14px;
+    border-radius: 8px;
   }
 
   .name,
@@ -333,7 +315,7 @@
     top: 24px;
     margin-top: 32px;
     border: 1.5px solid var(--rule);
-    border-radius: 16px;
+    border-radius: 8px;
     overflow: hidden;
     background: var(--white);
   }
@@ -359,4 +341,11 @@
     flex: none;
     margin-left: 0;
   }
+}
+
+.deliveryTime {
+  margin: 0;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--muted);
 }

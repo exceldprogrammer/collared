@@ -99,24 +99,6 @@ export function CollarMark({ className }) {
   );
 }
 
-export function ArrowIcon() {
-  return (
-    <svg
-      width="18"
-      height="18"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2.2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <path d="M7 17L17 7M9 7h8v8" />
-    </svg>
-  );
-}
-
 export function SunIcon() {
   return (
     <svg
@@ -160,7 +142,6 @@ const TONES = {
   wine: { fill: 'var(--wine)', outlined: false },
   pink: { fill: 'var(--pink)', outlined: true },
 };
-export const TONE_CYCLE = ['white', 'wine', 'pink'];
 
 // Shirt silhouette: the fallback shown when a product has no photo.
 export function ShirtSilhouette({ size, tone = 'pink', strokeWidth = 1.5 }) {
@@ -176,3 +157,65 @@ export function ShirtSilhouette({ size, tone = 'pink', strokeWidth = 1.5 }) {
     </svg>
   );
 }
+
+// Thin line icons in the text colour.
+function LineIcon({ size = 22, children }) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.6"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      {children}
+    </svg>
+  );
+}
+
+export const MenuIcon = () => (
+  <LineIcon size={24}>
+    <path d="M4 7h16M4 12h16M4 17h16" />
+  </LineIcon>
+);
+export const CloseIcon = () => (
+  <LineIcon size={24}>
+    <path d="M6 6l12 12M18 6L6 18" />
+  </LineIcon>
+);
+export const SearchIcon = () => (
+  <LineIcon>
+    <circle cx="11" cy="11" r="6.5" />
+    <path d="M16 16l4.5 4.5" />
+  </LineIcon>
+);
+export const ArrowRightIcon = () => (
+  <LineIcon size={18}>
+    <path d="M4 12h16M14 6l6 6-6 6" />
+  </LineIcon>
+);
+export const BedIcon = () => (
+  <LineIcon size={40}>
+    <path d="M3 19V6M3 15h18v4M21 15v-2a3 3 0 0 0-3-3h-7v5" />
+    <circle cx="7" cy="11.5" r="1.8" />
+  </LineIcon>
+);
+export const TransferIcon = () => (
+  <LineIcon size={40}>
+    <path d="M3 9.5L12 4l9 5.5M5 10v8M10 10v8M14 10v8M19 10v8M3 20.5h18" />
+  </LineIcon>
+);
+export const RulerIcon = () => (
+  <LineIcon size={40}>
+    <path d="M2.5 16L16 2.5l5.5 5.5L8 21.5ZM12.5 6l2 2M9.5 9l3 3M6.5 12l2 2" />
+  </LineIcon>
+);
+export const TickIcon = () => (
+  <LineIcon size={40}>
+    <path d="M12 3l7.5 3v5.5c0 4.5-3 7.7-7.5 9.5-4.5-1.8-7.5-5-7.5-9.5V6ZM8.5 12l2.5 2.5 4.5-5" />
+  </LineIcon>
+);

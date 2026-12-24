@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { normalisePhone, validateAll, MESSAGES } from './checkoutValidation.js';
+import { normalisePhone, validateAll, validateField, MESSAGES } from './checkoutValidation.js';
 
 describe('checkout validation', () => {
   it('normalises Nigerian phone numbers', () => {
@@ -9,9 +9,16 @@ describe('checkout validation', () => {
     expect(normalisePhone('08212345678')).toBeNull();
   });
 
+  it('takes a Snapchat username with or without @, or none', () => {
+    for (const ok of ['', undefined, 'ada_01', '@Ada.Obi']) {
+      expect(validateField('snapchat', ok)).toBeNull();
+    }
+    expect(validateField('snapchat', 'https://snapchat.com/ada')).toBe(MESSAGES.snapchat);
+  });
+
   it('reports each bad field in plain words', () => {
     const errors = validateAll(
-      { name: 'A', phone: '123', email: 'nope', hostel: '', room: 'B2<0' },
+      { name: 'A', phone: '123', snapchat: 'a b', email: 'nope', hostel: '', room: 'B2<0' },
       ['Hall A'],
     );
     expect(errors).toEqual(MESSAGES);

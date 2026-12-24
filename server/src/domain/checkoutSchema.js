@@ -6,8 +6,9 @@ import { HOSTELS } from '../config/hostels.js';
 import { SIZES, MAX_QUANTITY_PER_LINE } from '../config/constants.js';
 
 export const MESSAGES = Object.freeze({
-  name: 'Enter your full name (2 to 60 characters).',
+  name: 'Enter the name on your bank account (2 to 60 characters).',
   phone: 'Enter an 11-digit Nigerian phone number, like 08012345678',
+  snapchat: 'Enter your Snapchat username without spaces, or leave it empty.',
   email: 'Enter a valid email address, like you@example.com',
   hostel: 'Choose your hostel.',
   room: 'Enter your room number, like B204 (letters, numbers, spaces or hyphens).',
@@ -44,12 +45,23 @@ const customerSchema = z.object({
       if (!p) ctx.addIssue({ code: 'custom', message: MESSAGES.phone });
       return p ?? z.NEVER;
     }),
+  // Optional. "@Ada_01" -> "ada_01"; empty -> null.
+  snapchat: z
+    .string()
+    .max(30)
+    .transform((s) => s.trim().replace(/^@/, '').toLowerCase())
+    .pipe(
+      z.union([z.literal('').transform(() => null), z.string().regex(/^[a-z][a-z0-9._-]{2,14}$/)]),
+    )
+    .nullish()
+    .transform((s) => s ?? null),
   email: z.string().trim().toLowerCase().max(254).pipe(z.email()),
   hostel: z.string().refine((h) => HOSTELS.includes(h)),
   room: z
     .string()
     .trim()
-    .regex(/^[A-Za-z0-9 -]{1,10}$/),
+    .regex(/^[A-Za-z0-9 -]{1,10}$/)
+    .transform((s) => s.toUpperCase()), // a102 -> A102, so rooms read the same everywhere
 });
 
 const lineSchema = z.object({

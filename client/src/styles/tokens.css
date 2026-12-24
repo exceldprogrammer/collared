@@ -1,13 +1,18 @@
 :root {
   color-scheme: light;
 
-  --pink: #ff4f93; /* hero, total bar, step numbers, badges */
-  --wine: #3d0f24; /* text, primary buttons, selected states */
-  --wine-hover: #561733; /* primary button hover */
-  --paper: #fff6f9; /* page background */
-  --blush: #ffdce8; /* image backgrounds, summary strips */
-  --rule: #f0c9d7; /* borders, dividers, input borders */
-  --muted: #8a5269; /* secondary text */
+  --pink: #f6b3c6; /* soft highlights: admin menu, step numbers */
+  --petal: #fbd3de; /* large pink areas: hero, notice bar, footer */
+  --petal-deep: #f4b4c5; /* the darker end of those areas */
+  --rose: #bf4a6e; /* buttons and badges, always with white text */
+  --rose-hover: #a63a5c;
+  --rose-text: #ab3459; /* headings, prices and links in rose */
+  --wine: #2b1019; /* text, selected states */
+  --paper: #fff9fa; /* page background */
+  --blush: #fdeaef; /* image backgrounds, summary strips */
+  --rule: #f1d3dc; /* borders, dividers, input borders */
+  --rule-strong: #e9a9bb; /* dividers on the pink areas */
+  --muted: #7d5562; /* secondary text */
   --white: #ffffff; /* raised surfaces: inputs, chips, bottom bars */
 
   /* Dark panels (the "how delivery works" block, admin bar). */
@@ -16,9 +21,7 @@
   --on-panel-muted: #f3c9d9;
 
   /* Text and controls on pink: always dark, in both themes. */
-  --on-pink: #3d0f24;
-  --on-pink-inverse: #fff6f9;
-
+  --on-pink: #2b1019;
 
   /* Layout: side gutter grows with the screen; content caps at --max and centres.
      --pad is for padding-inline/margin-inline only (its % is the container's width). */
@@ -26,7 +29,8 @@
   --max: 1360px;
   --pad: max(var(--gutter), calc((100% - var(--max)) / 2));
 
-  --font-display: 'Big Shoulders', sans-serif; /* weights 800, 900 */
+  --font-display: 'Bodoni Moda', 'Bodoni MT', Didot, serif; /* weights 500, 600 */
+  --font-script: 'Great Vibes', cursive; /* short accents only */
   --font-body: 'Familjen Grotesk', sans-serif; /* weights 400, 500, 600, 700 */
 }
 
@@ -34,8 +38,11 @@
 :root[data-theme='dark'] {
   color-scheme: dark;
 
+  --petal: #3a1624;
+  --petal-deep: #571f35;
+  --rose-text: #f59ab4;
+  --rule-strong: #6b2f45;
   --wine: #ffe6ef;
-  --wine-hover: #ffffff;
   --paper: #160910;
   --blush: #2a1019;
   --rule: #45202f;
@@ -45,5 +52,4 @@
   --panel: #2e1220;
   --on-panel: #ffe6ef;
   --on-panel-muted: #d9a9bd;
-
 }

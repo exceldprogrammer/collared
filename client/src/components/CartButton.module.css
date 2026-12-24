@@ -3,9 +3,7 @@
   flex: none;
   width: 44px;
   height: 44px;
-  border: 0;
-  border-radius: 22px;
-  background: var(--wine);
+  color: var(--wine);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -13,24 +11,16 @@
 
 .badge {
   position: absolute;
-  top: -2px;
-  right: -4px;
+  top: 2px;
+  right: 0;
   min-width: 20px;
   height: 20px;
   border-radius: 10px;
-  color: var(--wine);
+  background: var(--rose);
+  color: #fff;
   font-size: 12px;
   font-weight: 700;
   display: flex;
   align-items: center;
   justify-content: center;
-}
-
-.paper {
-  background: var(--paper);
-}
-
-.pink {
-  background: var(--pink);
-  color: var(--on-pink);
 }

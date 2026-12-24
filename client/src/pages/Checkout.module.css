@@ -11,9 +11,9 @@
 .title {
   margin: 4px 20px 0;
   font-family: var(--font-display);
-  font-weight: 900;
-  font-size: 44px;
-  line-height: 44px;
+  font-weight: 500;
+  font-size: 34px;
+  line-height: 40px;
 }
 
 .form {
@@ -110,7 +110,7 @@
 .summary {
   margin: 24px 20px 0;
   padding: 14px 16px;
-  border-radius: 14px;
+  border-radius: 8px;
   background: var(--blush);
   display: flex;
   align-items: center;
@@ -150,8 +150,8 @@
 
   .title {
     margin: 20px var(--pad) 0;
-    font-size: clamp(64px, 8vw, 104px);
-    line-height: 0.95;
+    font-size: clamp(44px, 5vw, 60px);
+    line-height: 1.1;
   }
 
   .form {
@@ -223,7 +223,7 @@
     top: 24px;
     margin-top: 36px;
     padding: 24px;
-    border-radius: 24px;
+    border-radius: 8px;
     background: var(--blush);
   }
 
@@ -240,9 +240,9 @@
 
   .summaryTotal {
     font-family: var(--font-display);
-    font-weight: 900;
-    font-size: 44px;
-    line-height: 46px;
+    font-weight: 500;
+    font-size: 34px;
+    line-height: 40px;
   }
 
   .privacy {
