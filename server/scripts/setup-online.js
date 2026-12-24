@@ -4,8 +4,9 @@
 // Orders and customers are never copied.
 // Usage: npm run setup-online --workspace server
 //        npm run setup-online --workspace server -- black-shirt white-shirt
-//          (only these shirts: adds new ones, and gives ones already online the
-//          photos they have here; their price and stock online are not changed)
+//          (only these shirts: adds new ones, gives ones already online the photos
+//          they have here, and hides ones that are hidden here; price and stock
+//          online are not changed)
 //        npm run setup-online --workspace server -- --tables-only
 //          (after an update that changes the database: touches no shirts)
 import { spawnSync } from 'node:child_process';
@@ -62,7 +63,16 @@ async function addPhotos(client, productId, images) {
 async function copyShirts(from, to, shirts, updatePhotos) {
   let copied = 0;
   let updated = 0;
+  let hidden = 0;
   for (const s of shirts) {
+    if (!s.is_active) {
+      const { rowCount } = await to.query(
+        `UPDATE products SET is_active = FALSE, updated_at = now() WHERE slug = $1 AND is_active`,
+        [s.slug],
+      );
+      hidden += rowCount;
+      continue;
+    }
     const [images, sizes] = await Promise.all([
       from.query('SELECT * FROM product_images WHERE product_id = $1 ORDER BY id', [s.id]),
       from.query('SELECT * FROM product_sizes WHERE product_id = $1', [s.id]),
@@ -77,7 +87,10 @@ async function copyShirts(from, to, shirts, updatePhotos) {
       if (!rows[0]) {
         // Already online: at most its photos change.
         if (!updatePhotos || images.rows.length === 0) return;
-        const online = await client.query('SELECT id FROM products WHERE slug = $1', [s.slug]);
+        const online = await client.query(
+          'UPDATE products SET is_active = TRUE, updated_at = now() WHERE slug = $1 RETURNING id',
+          [s.slug],
+        );
         await client.query('DELETE FROM product_images WHERE product_id = $1', [online.rows[0].id]);
         await addPhotos(client, online.rows[0].id, images.rows);
         updated += 1;
@@ -96,7 +109,7 @@ async function copyShirts(from, to, shirts, updatePhotos) {
   }
   console.log(
     updatePhotos
-      ? `Added ${copied} new shirts, and changed the photos of ${updated}.`
+      ? `Added ${copied} new shirts, changed the photos of ${updated}, and hid ${hidden}.`
       : `Copied ${copied} of ${shirts.length} shirts (the rest were already online).`,
   );
 }

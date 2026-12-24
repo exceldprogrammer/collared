@@ -34,7 +34,8 @@ const schema = z
 
     RESEND_API_KEY: nonEmpty,
     EMAIL_FROM: nonEmpty,
-    OWNER_EMAIL: z.email(),
+    // Resend only delivers test mail to an exact match of the account's address.
+    OWNER_EMAIL: z.email().toLowerCase(),
 
     CLOUDINARY_CLOUD_NAME: nonEmpty,
     CLOUDINARY_API_KEY: nonEmpty,
