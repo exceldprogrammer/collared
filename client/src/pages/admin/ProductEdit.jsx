@@ -7,7 +7,8 @@ import { preparePhoto } from '../../lib/photo.js';
 import buttons from '../../components/Buttons.module.css';
 import { AdminLayout } from './AdminLayout.jsx';
 import { AvailabilitySwitch } from './AvailabilitySwitch.jsx';
-import { PhotoInput } from './PhotoInput.jsx';
+import { PhotoEditor } from './PhotoEditor.jsx';
+import { ChangePhoto, PhotoInput } from './PhotoInput.jsx';
 import { useAdminLoader } from './useAdminLoader.js';
 import styles from './admin.module.css';
 
@@ -127,6 +128,7 @@ function Editor({ product, onSaved }) {
   const [busy, setBusy] = useState(false);
   // Photos picked before a new shirt is saved: { url (for the preview), blob }.
   const [picked, setPicked] = useState([]);
+  const [editing, setEditing] = useState(null); // the photo open in the editor
   const previews = useRef([]);
   useEffect(() => () => previews.current.forEach((url) => URL.revokeObjectURL(url)), []);
 
@@ -227,6 +229,32 @@ function Editor({ product, onSaved }) {
     if (saved) onSaved(saved);
   }
 
+  async function changeImage(imageId, file) {
+    const saved = await run(
+      async () => api.replaceImage(product.id, imageId, await preparePhoto(file)),
+      'Photo changed.',
+    );
+    if (saved) onSaved(saved);
+  }
+
+  /** Saves what the editor made. Errors go back to the editor, which stays open. */
+  async function saveEdit(blob) {
+    if (product) {
+      try {
+        onSaved(await api.replaceImage(product.id, editing.id, blob));
+      } catch (err) {
+        if (err instanceof api.AuthError) return sessionEnded();
+        throw err;
+      }
+      setMessage({ kind: 'success', text: 'Photo changed.' });
+    } else {
+      const url = URL.createObjectURL(blob);
+      previews.current.push(url);
+      setPicked((all) => all.map((p) => (p === editing ? { blob, url } : p)));
+    }
+    setEditing(null);
+  }
+
   async function removeImage(imageId) {
     if (!window.confirm('Delete this photo?')) return;
     const saved = await run(() => api.deleteImage(product.id, imageId), 'Photo deleted.');
@@ -255,6 +283,15 @@ function Editor({ product, onSaved }) {
           product={product}
           inStock={product.sizes.reduce((sum, s) => sum + s.stock - s.reserved, 0)}
           onSaved={(soldOut) => onSaved((p) => ({ ...p, soldOut }))}
+        />
+      )}
+
+      {editing && (
+        <PhotoEditor
+          key={editing.url}
+          url={editing.url}
+          onSave={saveEdit}
+          onClose={() => setEditing(null)}
         />
       )}
 
@@ -395,6 +432,15 @@ function Editor({ product, onSaved }) {
                       <button
                         type="button"
                         className={styles.iconButton}
+                        aria-label={`Edit photo ${i + 1}`}
+                        disabled={busy}
+                        onClick={() => setEditing(p)}
+                      >
+                        Edit
+                      </button>
+                      <button
+                        type="button"
+                        className={styles.iconButton}
                         aria-label={`Remove photo ${i + 1}`}
                         disabled={busy}
                         onClick={() => setPicked((all) => all.filter((x) => x !== p))}
@@ -447,6 +493,21 @@ function Editor({ product, onSaved }) {
                     <button
                       type="button"
                       className={styles.iconButton}
+                      aria-label={`Edit photo ${i + 1}`}
+                      disabled={busy}
+                      onClick={() => setEditing(img)}
+                    >
+                      Edit
+                    </button>
+                    <ChangePhoto
+                      label={`Change photo ${i + 1}`}
+                      disabled={busy}
+                      onPick={(file) => changeImage(img.id, file)}
+                    />
+                    <button
+                      type="button"
+                      className={styles.iconButton}
+                      aria-label={`Delete photo ${i + 1}`}
                       disabled={busy}
                       onClick={() => removeImage(img.id)}
                     >

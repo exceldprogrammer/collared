@@ -1,5 +1,28 @@
 import styles from './admin.module.css';
 
+const TYPES = 'image/jpeg,image/png,image/webp';
+
+/** A small button that picks one photo to use in place of another. */
+export function ChangePhoto({ label, onPick, disabled }) {
+  return (
+    <label className={`${styles.iconButton} ${styles.changePhoto}`}>
+      Change
+      <input
+        type="file"
+        className="visually-hidden"
+        aria-label={label}
+        accept={TYPES}
+        disabled={disabled}
+        onChange={(e) => {
+          const [file] = e.target.files;
+          e.target.value = '';
+          if (file) onPick(file);
+        }}
+      />
+    </label>
+  );
+}
+
 /** Pick one or more photos from the phone or computer. */
 export function PhotoInput({ onPick, disabled }) {
   return (
@@ -9,7 +32,7 @@ export function PhotoInput({ onPick, disabled }) {
       <input
         type="file"
         className="visually-hidden"
-        accept="image/jpeg,image/png,image/webp"
+        accept={TYPES}
         multiple
         disabled={disabled}
         onChange={(e) => {

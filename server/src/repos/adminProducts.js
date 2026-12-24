@@ -208,6 +208,23 @@ export async function addImage(db, productId, { url, publicId }) {
   return rows[0].id;
 }
 
+/** Swaps a photo for another, in the same place. Returns the old public_id, or null. */
+export async function replaceImage(pool, productId, imageId, { url, publicId }) {
+  return withTransaction(pool, async (client) => {
+    const { rows } = await client.query(
+      `SELECT public_id FROM product_images WHERE id = $1 AND product_id = $2 FOR UPDATE`,
+      [imageId, productId],
+    );
+    if (!rows[0]) return null;
+    await client.query(`UPDATE product_images SET url = $2, public_id = $3 WHERE id = $1`, [
+      imageId,
+      url,
+      publicId,
+    ]);
+    return rows[0].public_id;
+  });
+}
+
 /** Deletes the row and returns its Cloudinary public_id (or null if not found). */
 export async function deleteImage(db, productId, imageId) {
   const { rows } = await db.query(

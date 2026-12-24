@@ -71,6 +71,13 @@ export function uploadImage(id, file) {
   form.append('image', file);
   return call('POST', `/api/admin/products/${id}/images`, form).then((d) => d.product);
 }
+
+/** Put an edited or different picture in the place of an existing photo. */
+export function replaceImage(id, imageId, file) {
+  const form = new FormData();
+  form.append('image', file);
+  return call('PUT', `/api/admin/products/${id}/images/${imageId}`, form).then((d) => d.product);
+}
 export const deleteImage = (id, imageId) =>
   call('DELETE', `/api/admin/products/${id}/images/${imageId}`).then((d) => d.product);
 export const reorderImages = (id, imageIds) =>

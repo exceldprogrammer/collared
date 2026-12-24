@@ -268,6 +268,39 @@ describe.skipIf(!TEST_DB)('admin', () => {
     expect(orders.body.orders).toHaveLength(1);
   });
 
+  it('changes a photo in place, and discards the old file only after that works', async () => {
+    const id = await addProduct(pool, { slug: 'change' });
+    const other = await addProduct(pool, { slug: 'other' });
+    for (const b of [JPEG, PNG]) {
+      await as(request(app).post(`/api/admin/products/${id}/images`)).attach('image', b, 'x');
+    }
+    const get = async () =>
+      (await as(request(app).get(`/api/admin/products/${id}`))).body.product.images;
+    const [first, second] = await get();
+    const change = (productId, imageId, file = WEBP) =>
+      as(request(app).put(`/api/admin/products/${productId}/images/${imageId}`)).attach(
+        'image',
+        file,
+        'x',
+      );
+
+    await request(app)
+      .put(`/api/admin/products/${id}/images/${first.id}`)
+      .set('Origin', ORIGIN)
+      .expect(401);
+    await change(id, first.id, Buffer.from('not a photo')).expect(400);
+    await change(other, first.id).expect(404);
+    expect(images.uploads).toHaveLength(2);
+    expect(images.removed).toEqual([]);
+
+    const res = await change(id, first.id).expect(200);
+    const [a, b] = res.body.product.images;
+    expect(a.id).toBe(first.id);
+    expect(a.url).toMatch(/t3\.jpg$/);
+    expect(b).toEqual(second);
+    expect(images.removed).toEqual(['collared/t1']);
+  });
+
   it('deletes and reorders images', async () => {
     const id = await addProduct(pool, { slug: 'pics', stock: { M: 1 } });
     for (const b of [JPEG, PNG, WEBP]) {

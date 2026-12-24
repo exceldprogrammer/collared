@@ -14,6 +14,7 @@ import {
   removeProduct,
   countImages,
   addImage,
+  replaceImage,
   deleteImage,
   reorderImages,
   AdminProductError,
@@ -150,68 +151,70 @@ export function adminProductsRouter({ pool, images, log }) {
     }
   });
 
-  router.post('/:id/images', validate({ params: idParams }), (req, res, next) => {
+  // Best effort: the shop already stopped using the photo, even if this fails.
+  const discard = (req, publicId) =>
+    images
+      .remove(publicId)
+      .catch((e) => log.error(`[${req.id}] Cloudinary delete failed:`, e.message));
+
+  /**
+   * Reads one image from the request, checks it and stores it. `refuse(req)` may
+   * return { status, error } to stop first. Then `done(req, res, stored)` answers.
+   */
+  const receivePhoto = (refuse, done) => (req, res, next) => {
     upload(req, res, async (err) => {
       try {
+        const fail = (status, error) => res.status(status).json({ error, requestId: req.id });
         if (err) {
           const tooBig = err.code === 'LIMIT_FILE_SIZE';
-          return res.status(400).json({
-            error: tooBig ? 'Images must be 5MB or smaller.' : 'Upload one image file.',
-            requestId: req.id,
-          });
+          return fail(400, tooBig ? 'Images must be 5MB or smaller.' : 'Upload one image file.');
         }
-        const { id } = req.valid.params;
-        if (!req.file) {
-          return res.status(400).json({ error: 'Upload one image file.', requestId: req.id });
-        }
+        if (!req.file) return fail(400, 'Upload one image file.');
         // Check the actual bytes, not the file name or claimed type.
-        if (!detectImageType(req.file.buffer)) {
-          return res
-            .status(400)
-            .json({ error: 'Use a JPEG, PNG or WebP image.', requestId: req.id });
-        }
-        if (!(await getProductForAdmin(pool, id))) {
-          return res.status(404).json({ error: 'Not found.', requestId: req.id });
-        }
-        if ((await countImages(pool, id)) >= MAX_IMAGES) {
-          return res
-            .status(400)
-            .json({ error: `A shirt can have at most ${MAX_IMAGES} photos.`, requestId: req.id });
-        }
+        if (!detectImageType(req.file.buffer)) return fail(400, 'Use a JPEG, PNG or WebP image.');
+        const refused = await refuse(req);
+        if (refused) return fail(refused.status, refused.error);
 
         let stored;
         try {
           stored = await images.upload(req.file.buffer);
         } catch (e) {
           log.error(`[${req.id}] Photo upload failed:`, e.message);
-          return res.status(502).json({
-            error:
-              'The photo could not be saved. Check that the Cloudinary keys on the server are right, then try again.',
-            requestId: req.id,
-          });
+          return fail(
+            502,
+            'The photo could not be saved. Check that the Cloudinary keys on the server are right, then try again.',
+          );
         }
         if (!stored.url.startsWith('https://res.cloudinary.com/')) {
           throw new Error('Unexpected image URL from storage');
         }
-        await addImage(pool, id, stored);
-        log.info(`[${req.id}] Image added to product ${id}`);
-        res.status(201).json({ product: await getProductForAdmin(pool, id) });
+        await done(req, res, stored);
       } catch (e) {
         next(e);
       }
     });
-  });
+  };
 
-  router.delete('/:id/images/:imageId', validate({ params: imageParams }), async (req, res) => {
-    const { id, imageId } = req.valid.params;
-    const publicId = await deleteImage(pool, id, imageId);
-    if (!publicId) return res.status(404).json({ error: 'Not found.', requestId: req.id });
-    // Best effort: the photo is already gone from the shop even if this fails.
-    images
-      .remove(publicId)
-      .catch((e) => log.error(`[${req.id}] Cloudinary delete failed:`, e.message));
-    res.json({ product: await getProductForAdmin(pool, id) });
-  });
+  router.post(
+    '/:id/images',
+    validate({ params: idParams }),
+    receivePhoto(
+      async (req) => {
+        const { id } = req.valid.params;
+        if (!(await getProductForAdmin(pool, id))) return { status: 404, error: 'Not found.' };
+        if ((await countImages(pool, id)) >= MAX_IMAGES) {
+          return { status: 400, error: `A shirt can have at most ${MAX_IMAGES} photos.` };
+        }
+        return null;
+      },
+      async (req, res, stored) => {
+        const { id } = req.valid.params;
+        await addImage(pool, id, stored);
+        log.info(`[${req.id}] Image added to product ${id}`);
+        res.status(201).json({ product: await getProductForAdmin(pool, id) });
+      },
+    ),
+  );
 
   router.put(
     '/:id/images/order',
@@ -225,6 +228,40 @@ export function adminProductsRouter({ pool, images, log }) {
       }
     },
   );
+
+  // Swap a photo for an edited copy or a different one. It keeps its place.
+  router.put(
+    '/:id/images/:imageId',
+    validate({ params: imageParams }),
+    receivePhoto(
+      async (req) => {
+        const { id, imageId } = req.valid.params;
+        const product = await getProductForAdmin(pool, id);
+        const found = product?.images.some((i) => i.id === imageId);
+        return found ? null : { status: 404, error: 'Not found.' };
+      },
+      async (req, res, stored) => {
+        const { id, imageId } = req.valid.params;
+        const oldPublicId = await replaceImage(pool, id, imageId, stored);
+        if (!oldPublicId) {
+          // Deleted by someone else while this one was uploading.
+          discard(req, stored.publicId);
+          return res.status(404).json({ error: 'Not found.', requestId: req.id });
+        }
+        discard(req, oldPublicId);
+        log.info(`[${req.id}] Image ${imageId} of product ${id} changed`);
+        res.json({ product: await getProductForAdmin(pool, id) });
+      },
+    ),
+  );
+
+  router.delete('/:id/images/:imageId', validate({ params: imageParams }), async (req, res) => {
+    const { id, imageId } = req.valid.params;
+    const publicId = await deleteImage(pool, id, imageId);
+    if (!publicId) return res.status(404).json({ error: 'Not found.', requestId: req.id });
+    discard(req, publicId);
+    res.json({ product: await getProductForAdmin(pool, id) });
+  });
 
   return router;
 }
