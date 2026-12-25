@@ -88,7 +88,6 @@ export function listOrders({ status, page }) {
   if (status) q.set('status', status);
   return call('GET', `/api/admin/orders?${q}`);
 }
-export const sendTestEmail = () => call('POST', '/api/admin/emails/test');
 export const countWaiting = () => call('GET', '/api/admin/orders/waiting');
 export const getOrder = (id) => call('GET', `/api/admin/orders/${id}`).then((d) => d.order);
 export const confirmPayment = (id) =>

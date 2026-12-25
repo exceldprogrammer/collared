@@ -1,7 +1,6 @@
 import { useSearchParams } from 'react-router-dom';
 import { listOrders } from '../../lib/adminApi.js';
 import { AdminLayout, STATUS_LABELS } from './AdminLayout.jsx';
-import { EmailCheck } from './EmailCheck.jsx';
 import { OrderList } from './OrderList.jsx';
 import { useAdminLoader } from './useAdminLoader.js';
 import styles from './admin.module.css';
@@ -72,8 +71,6 @@ export default function AdminOrders() {
           </button>
         </div>
       )}
-
-      <EmailCheck />
     </AdminLayout>
   );
 }
