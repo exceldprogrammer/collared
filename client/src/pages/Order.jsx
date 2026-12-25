@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { fetchOrder, reportTransfer } from '../lib/api.js';
+import { checkPayment, fetchOrder, reportTransfer } from '../lib/api.js';
 import { useCart } from '../lib/cart.jsx';
 import { formatNaira } from '../lib/money.js';
 import { DELIVERY_TIME, WHATSAPP_URL, LAST_ORDER_KEY } from '../lib/config.js';
@@ -15,12 +15,13 @@ import styles from './Order.module.css';
 
 const POLL_MS = 3000;
 const GIVE_UP_MS = 60_000;
+const CHECK_EVERY = 5; // ask Paystack on the 1st, 6th, 11th… look at an unpaid order
 const CHECKING_POLL_MS = 20_000; // a person is checking, so there is no hurry
 const DONE = ['paid', 'sent', 'delivered'];
 
 // The customer lands here after checkout. For a bank transfer it shows the account
 // to pay into, then waits for the owner to confirm the money arrived. (With Paystack
-// it waits for the server's webhook.) Nothing on this page can mark an order paid.
+// the server asks Paystack.) Nothing on this page can mark an order paid.
 export default function Order() {
   const { reference } = useParams();
   const cart = useCart();
@@ -34,11 +35,19 @@ export default function Order() {
   useEffect(() => {
     let stopped = false;
     let timer;
+    let looks = 0;
     const started = Date.now();
 
     async function poll() {
       try {
-        const o = await fetchOrder(reference);
+        let o = await fetchOrder(reference);
+        if (o?.paymentMethod === 'paystack' && o.status === 'pending_payment') {
+          if (looks % CHECK_EVERY === 0) {
+            await checkPayment(reference);
+            o = await fetchOrder(reference);
+          }
+          looks += 1;
+        }
         if (stopped) return;
         setOrder(o);
         setFailed(false);
@@ -114,9 +123,13 @@ export default function Order() {
           <>
             <h1 className={styles.title}>Payment not received</h1>
             <p className={styles.text}>
-              We haven&apos;t received your payment yet. If you were charged, message us on WhatsApp
-              with this order number.
+              We haven&apos;t received your payment yet. If you didn&apos;t pay, your shirts are
+              still in your cart. If you were charged, message us on WhatsApp with this order
+              number.
             </p>
+            <Link to="/cart" className={`${buttons.primary} ${styles.linkButton}`}>
+              Go to your cart
+            </Link>
             <div className={styles.strip}>
               <span>Order number</span>
               <span className={styles.bold}>{reference}</span>
@@ -248,6 +261,25 @@ function Checking({ order }) {
 }
 
 function Expired({ order, onClaimed }) {
+  if (order.paymentMethod === 'paystack') {
+    return (
+      <Page size="narrow">
+        <div className={styles.content}>
+          <h1 className={styles.title}>This order has run out of time</h1>
+          <p className={styles.text}>
+            We held your shirts for 30 minutes. If you still want them, order again.
+          </p>
+          <Link to="/cart" className={`${buttons.primary} ${styles.linkButton}`}>
+            Go to your cart
+          </Link>
+          <p className={styles.text}>
+            Already charged? Message us with your order number: {order.reference}
+          </p>
+          <WhatsAppButton />
+        </div>
+      </Page>
+    );
+  }
   return (
     <Page size="narrow">
       <div className={styles.content}>

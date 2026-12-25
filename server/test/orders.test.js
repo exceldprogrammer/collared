@@ -224,6 +224,25 @@ describe.skipIf(!TEST_DB)('checkout and payments', () => {
       expect((await orderRow(reference)).status).toBe('paid');
     });
 
+    it('a customer back from Paystack is confirmed even if the webhook never comes', async () => {
+      const check = () => request(app).post(`/api/orders/${reference}/check`).expect(200);
+      paystack.verifyResults.set(reference, { amount: 1750000, status: 'abandoned' });
+      await check();
+      expect((await orderRow(reference)).status).toBe('pending_payment');
+      paystack.verifyResults.set(reference, { amount: 100 });
+      await check(); // paid the wrong amount
+      expect((await orderRow(reference)).status).toBe('pending_payment');
+      paystack.verifyResults.clear();
+      await check(); // Paystack is down
+      expect((await orderRow(reference)).status).toBe('pending_payment');
+
+      paystack.verifyResults.set(reference, { amount: 1750000 });
+      await Promise.all([check(), check(), webhook(chargeSuccess(reference)).expect(200)]);
+      expect((await orderRow(reference)).status).toBe('paid');
+      expect(await sizeRow(pool, id, 'M')).toEqual({ stock: 1, reserved: 0 });
+      await request(app).post('/api/orders/CLRD-0000000000000000/check').expect(404);
+    });
+
     it('expires unpaid orders after their hold and releases stock', async () => {
       await expireStaleOrders(pool);
       expect((await orderRow(reference)).status).toBe('pending_payment'); // not yet due
@@ -261,6 +280,7 @@ describe.skipIf(!TEST_DB)('checkout and payments', () => {
         'deliveryKobo',
         'hostel',
         'items',
+        'paymentMethod',
         'phone',
         'reference',
         'room',

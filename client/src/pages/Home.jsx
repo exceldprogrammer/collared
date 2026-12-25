@@ -23,17 +23,14 @@ import styles from './Home.module.css';
 
 const STEPS = [
   ['Pick your shirts', 'Choose a colour and a size for each one.'],
-  ['Transfer the money', 'We show you the account. Pay from your bank app, then tell us.'],
-  [
-    'We bring it to your room',
-    `It comes ${DELIVERY_TIME} after we confirm your payment. Delivery is ₦500.`,
-  ],
+  ['Pay online', 'By card, bank transfer or USSD, on Paystack’s secure page.'],
+  ['We bring it to your room', `It comes ${DELIVERY_TIME} after you pay. Delivery is ₦500.`],
 ];
 
 const FACTS = [
   [BedIcon, 'Hostel delivery', `To your room in ${DELIVERY_TIME}, for ₦500`],
-  [TransferIcon, 'Bank transfer', 'No card details needed'],
-  [TickIcon, 'Checked by a person', 'We confirm every payment ourselves'],
+  [TransferIcon, 'Secure payment', 'By card, transfer or USSD with Paystack'],
+  [TickIcon, 'Confirmed at once', 'You know your order is in as soon as you pay'],
   [RulerIcon, 'Sizes S to XXL', 'With a size guide on every shirt'],
 ];
 

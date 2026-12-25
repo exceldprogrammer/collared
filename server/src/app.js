@@ -68,9 +68,13 @@ export function createApp({
   });
 
   app.use('/api/products', productsRouter({ pool }));
-  app.use('/api/config', configRouter());
+  app.use(
+    '/api/config',
+    configRouter({ paymentMethod: transferAccount ? 'transfer' : 'paystack' }),
+  );
   app.post('/api/orders', limits.createOrder);
   app.post('/api/orders/:reference/transferred', limits.claimTransfer);
+  app.post('/api/orders/:reference/check', limits.checkPayment);
   app.get('/api/orders/:reference', limits.orderStatus);
   app.use(
     '/api/orders',
@@ -79,7 +83,14 @@ export function createApp({
   app.post('/api/auth/login', limits.login);
   app.use('/api/auth', authRouter({ pool, clientOrigin, log }));
 
-  const admin = adminRouter({ pool, images, clientOrigin, notifier, log });
+  const admin = adminRouter({
+    pool,
+    images,
+    clientOrigin,
+    notifier,
+    log,
+    takesTransfers: Boolean(transferAccount),
+  });
   app.locals.adminRouter = admin; // exposed so a test can walk its route table
   app.use('/api/admin', admin);
 

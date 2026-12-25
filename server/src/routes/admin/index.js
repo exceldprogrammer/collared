@@ -12,7 +12,7 @@ import { adminCustomersRouter } from './customers.js';
  * state-changing ones also need the same Origin and the CSRF token.
  * test/adminAuth.test.js fails if any admin route is reachable without it.
  */
-export function adminRouter({ pool, images, clientOrigin, notifier, log }) {
+export function adminRouter({ pool, images, clientOrigin, notifier, log, takesTransfers }) {
   const router = Router();
   router.use(requireAdmin({ pool, clientOrigin }));
 
@@ -29,7 +29,7 @@ export function adminRouter({ pool, images, clientOrigin, notifier, log }) {
   });
 
   router.use('/products', adminProductsRouter({ pool, images, log }));
-  router.use('/orders', adminOrdersRouter({ pool, notifier, log }));
+  router.use('/orders', adminOrdersRouter({ pool, notifier, log, takesTransfers }));
   router.use('/customers', adminCustomersRouter({ pool }));
   router.use('/emails', adminEmailsRouter({ notifier, log }));
 

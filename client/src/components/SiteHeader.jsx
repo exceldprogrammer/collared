@@ -15,7 +15,7 @@ export function SiteHeader() {
     <header className={styles.header}>
       <div className={styles.notice}>
         <span>Hostel delivery in {DELIVERY_TIME} for ₦500</span>
-        <span className={styles.noticeExtra}>Pay by bank transfer</span>
+        <span className={styles.noticeExtra}>Pay by card, transfer or USSD</span>
         <span className={styles.noticeExtra}>Covenant University, Ota</span>
       </div>
 

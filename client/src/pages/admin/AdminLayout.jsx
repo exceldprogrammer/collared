@@ -15,17 +15,17 @@ const TABS = [
 const COUNT_EVERY_MS = 30_000;
 let lastCount = 0; // shown at once when moving between admin pages
 
-/** Payments waiting for the owner to confirm. Checks again while the page is open. */
-function useToConfirm(refresh) {
+/** Orders the owner has something to do for: a payment to check, or a delivery. Checks again while the page is open. */
+function useToDo(refresh) {
   const [count, setCount] = useState(lastCount);
   useEffect(() => {
     let stopped = false;
     const load = () => {
       if (document.hidden) return;
       countWaiting().then(
-        ({ toConfirm }) => {
-          lastCount = toConfirm;
-          if (!stopped) setCount(toConfirm);
+        ({ toConfirm, toDeliver }) => {
+          lastCount = toConfirm + toDeliver;
+          if (!stopped) setCount(lastCount);
         },
         () => {}, // only a hint: the pages themselves report problems
       );
@@ -47,7 +47,7 @@ function useToConfirm(refresh) {
 // phone: tabs at the bottom, tablet: tabs in the top bar, laptop: a sidebar.
 export function AdminLayout({ children, refresh }) {
   const { logout } = useAdmin();
-  const toConfirm = useToConfirm(refresh);
+  const toDo = useToDo(refresh);
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const current = TABS.find(([to]) => pathname.startsWith(to))[0];
@@ -63,10 +63,10 @@ export function AdminLayout({ children, refresh }) {
             {TABS.map(([to, label]) => (
               <Link key={to} to={to} aria-current={to === current ? 'page' : undefined}>
                 {label}
-                {to === '/admin/orders' && toConfirm > 0 && (
+                {to === '/admin/orders' && toDo > 0 && (
                   <span className={styles.count}>
-                    {toConfirm}
-                    <span className="visually-hidden"> to confirm</span>
+                    {toDo}
+                    <span className="visually-hidden"> to handle</span>
                   </span>
                 )}
               </Link>

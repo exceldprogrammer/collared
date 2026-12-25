@@ -343,10 +343,16 @@ describe.skipIf(!TEST_DB)('admin', () => {
     const count = await as(request(app).get('/api/admin/orders/waiting')).expect(200);
     expect(count.body).toEqual({ toConfirm: 1, toDeliver: 1 });
     const list = await as(request(app).get('/api/admin/orders')).expect(200);
-    expect(list.body.orders.map((o) => o.reference)).toEqual([refs[0], refs[2], refs[1]]);
+    expect(list.body.orders.map((o) => o.reference)).toEqual([refs[0], refs[1], refs[2]]);
+
+    // With Paystack on, nobody can mark an unpaid order as paid by hand.
+    const byRef = (ref) => list.body.orders.find((o) => o.reference === ref).id;
+    const unpaid = await as(request(app).get(`/api/admin/orders/${byRef(refs[2])}`)).expect(200);
+    expect(unpaid.body.order.canConfirmPayment).toBe(false);
+    await as(request(app).post(`/api/admin/orders/${byRef(refs[2])}/confirm-payment`)).expect(409);
   });
 
-  it('lists orders newest first, filters by status, and marks paid orders delivered', async () => {
+  it('lists orders to deliver above unpaid ones, filters by status, and marks paid orders delivered', async () => {
     const id = await addProduct(pool, { slug: 'o', priceKobo: 850000, stock: { M: 5 } });
     const place = async () =>
       (
@@ -367,7 +373,7 @@ describe.skipIf(!TEST_DB)('admin', () => {
       .expect(200);
 
     const all = await as(request(app).get('/api/admin/orders')).expect(200);
-    expect(all.body.orders.map((o) => o.reference)).toEqual([second, first]);
+    expect(all.body.orders.map((o) => o.reference)).toEqual([first, second]);
     const paid = await as(request(app).get('/api/admin/orders?status=paid')).expect(200);
     expect(paid.body.orders.map((o) => o.reference)).toEqual([first]);
     await as(request(app).get('/api/admin/orders?status=bogus')).expect(400);

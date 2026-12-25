@@ -6,7 +6,7 @@ import { HOSTELS } from '../config/hostels.js';
 import { SIZES, MAX_QUANTITY_PER_LINE } from '../config/constants.js';
 
 export const MESSAGES = Object.freeze({
-  name: 'Enter the name on your bank account (2 to 60 characters).',
+  name: 'Enter your name (2 to 60 characters).',
   phone: 'Enter an 11-digit Nigerian phone number, like 08012345678',
   contactHandle: 'Enter the username or number we should message, without spaces.',
   email: 'Enter a valid email address, like you@example.com',

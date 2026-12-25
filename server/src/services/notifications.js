@@ -68,14 +68,16 @@ export function orderSentEmail(order) {
   };
 }
 
-export function ownerEmail(order, to) {
+export function ownerEmail(order, to, adminUrl) {
   const lines = [
     `Order: ${order.reference}`,
     `Customer: ${order.name}`,
     `Phone: ${order.phone}`,
+    `Message them on: ${contactText(order)}`,
     `Deliver to: ${order.hostel}, room ${order.room}`,
     ...itemLines(order),
     `Total paid: ${naira(order.totalKobo)}`,
+    `Open it: ${adminUrl}/${order.id}`,
   ];
   return {
     to,
@@ -132,7 +134,7 @@ export function createNotifier({ pool, mailer, ownerAddress, adminUrl, log }) {
         if (!order) return;
         await Promise.all([
           safeSend(`receipt for ${reference}`, customerEmail(order)),
-          safeSend(`owner notice for ${reference}`, ownerEmail(order, ownerAddress)),
+          safeSend(`owner notice for ${reference}`, ownerEmail(order, ownerAddress, adminUrl)),
         ]);
       } catch (err) {
         log.error(`Order emails for ${reference} failed:`, err.message);

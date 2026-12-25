@@ -17,7 +17,11 @@ services:
       - key: TRUST_PROXY
         value: 2
       - key: PAYMENT_METHOD
-        value: transfer
+        value: paystack
+      - key: PAYSTACK_SECRET_KEY
+        sync: false
+      - key: PAYSTACK_CALLBACK_URL
+        value: https://collared-rho.vercel.app/order
       - key: TRANSFER_BANK_NAME
         sync: false
       - key: TRANSFER_ACCOUNT_NUMBER

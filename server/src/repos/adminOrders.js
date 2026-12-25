@@ -28,14 +28,16 @@ export async function countWaiting(db) {
   return { toConfirm: rows[0].to_confirm, toDeliver: rows[0].to_deliver };
 }
 
-/** Payments to check come first, then newest first. */
+/** Payments to check first, then orders to deliver, then the rest. Newest first in each. */
 export async function listOrders(db, { status, page }) {
   const { rows } = await db.query(
     `SELECT id, reference, status, customer_name, hostel, room, total_kobo, created_at, paid_at,
             count(*) OVER()::int AS total_count
        FROM orders
       WHERE ($1::text IS NULL OR status = $1)
-      ORDER BY (status = 'transfer_claimed') DESC, created_at DESC, id DESC
+      ORDER BY CASE WHEN status = 'transfer_claimed' THEN 0
+                    WHEN status IN ('paid', 'sent') THEN 1 ELSE 2 END,
+               created_at DESC, id DESC
       LIMIT $2 OFFSET $3`,
     [status ?? null, PAGE_SIZE, (page - 1) * PAGE_SIZE],
   );

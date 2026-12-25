@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import { z } from 'zod';
 import { validate } from '../middleware/validate.js';
+import { confirmPayment } from '../services/payments.js';
 import { checkoutSchema, fieldErrors } from '../domain/checkoutSchema.js';
 import {
   createPendingOrder,
@@ -76,7 +77,28 @@ export function ordersRouter({ pool, paystack, callbackUrl, transferAccount, not
     res.set('Cache-Control', 'no-store');
     // The account to pay into, only while the order is waiting for payment.
     const transfer = order.status === 'pending_payment' ? transferAccount : undefined;
-    res.json({ order: { ...order, transfer } });
+    const paymentMethod = transferAccount ? 'transfer' : 'paystack';
+    res.json({ order: { ...order, transfer, paymentMethod } });
+  });
+
+  // The customer is back from Paystack: ask it about the payment now, in case its
+  // webhook is late. Only Paystack's own answer can mark the order paid.
+  router.post('/:reference/check', validate({ params: referenceParams }), async (req, res) => {
+    const { reference } = req.valid.params;
+    const order = await getOrderForConfirmation(pool, reference);
+    if (!order || transferAccount) {
+      return res.status(404).json({ error: 'Not found.', requestId: req.id });
+    }
+    if (order.status === 'pending_payment') {
+      try {
+        const result = await confirmPayment({ pool, paystack, notifier, log }, { reference });
+        log.info(`[${req.id}] Checked payment for ${reference}: ${result}`);
+      } catch (err) {
+        // Paystack can't be reached: the webhook will still arrive.
+        log.warn(`[${req.id}] Could not check ${reference}: ${err.message}`);
+      }
+    }
+    res.json({ ok: true });
   });
 
   // "I've transferred the money". Tells the owner to check; never marks it paid.

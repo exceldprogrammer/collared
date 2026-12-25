@@ -19,9 +19,10 @@ export default function Privacy() {
           number to call you on arrival, and we email your receipt.
         </p>
         <p>
-          You pay by bank transfer, so we never ask for your card details, PIN or password. We use
-          the name on your bank account to match your transfer to your order. We don&apos;t create
-          accounts, and we don&apos;t share your details with anyone else.
+          You pay on Paystack&apos;s page, so we never see your card details, PIN or password. We
+          give Paystack your email and the amount, so it can take the payment and send you a
+          receipt. We don&apos;t create accounts, and we don&apos;t share your details with anyone
+          else.
         </p>
         <p>To have your details deleted, message us on WhatsApp with your order number.</p>
       </div>

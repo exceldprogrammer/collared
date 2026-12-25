@@ -21,10 +21,11 @@ export async function fetchProductsByIds(ids) {
   return data.products;
 }
 
-export async function fetchHostels() {
+/** { hostels, paymentMethod: 'paystack' | 'transfer' } */
+export async function fetchCheckoutConfig() {
   const res = await fetch('/api/config/hostels');
   if (!res.ok) throw new Error(`Request failed (${res.status})`);
-  return (await res.json()).hostels;
+  return res.json();
 }
 
 /** Returns { status, body } so the page can show field errors or stock problems. */
@@ -47,6 +48,11 @@ export async function reportTransfer(reference) {
   if (res.ok) return;
   const body = await res.json().catch(() => ({}));
   throw new Error(body.error ?? 'Something went wrong. Try again.');
+}
+
+/** Back from Paystack: asks our server to check the payment with Paystack now. */
+export async function checkPayment(reference) {
+  await fetch(`/api/orders/${encodeURIComponent(reference)}/check`, { method: 'POST' });
 }
 
 export async function fetchOrder(reference) {

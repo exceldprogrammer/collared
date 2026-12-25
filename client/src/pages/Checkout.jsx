@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
-import { createOrder, fetchHostels } from '../lib/api.js';
+import { createOrder, fetchCheckoutConfig } from '../lib/api.js';
 import { useAsync } from '../lib/useAsync.js';
 import { useCartProducts } from '../lib/useCartProducts.js';
 import { validateAll, validateField } from '../lib/checkoutValidation.js';
@@ -19,7 +19,7 @@ const FIELD_ORDER = ['name', 'phone', 'contactHandle', 'email', 'hostel', 'room'
 
 export default function Checkout() {
   const { cart, rows, loading, error } = useCartProducts();
-  const hostelsState = useAsync(fetchHostels, 'hostels');
+  const config = useAsync(fetchCheckoutConfig, 'checkout');
   useDocumentTitle('Checkout');
 
   if (cart.lines.length === 0) return <Navigate to="/cart" replace />;
@@ -34,18 +34,22 @@ export default function Checkout() {
         <BackButton label="Back to cart" to="/cart" />
       </div>
       <h1 className={styles.title}>Checkout</h1>
-      {loading || hostelsState.loading ? (
+      {loading || config.loading ? (
         <Status>Loading…</Status>
-      ) : error || hostelsState.error ? (
+      ) : error || config.error ? (
         <Status>Something went wrong. Try again.</Status>
       ) : (
-        <CheckoutForm rows={rows} hostels={hostelsState.data} />
+        <CheckoutForm
+          rows={rows}
+          hostels={config.data.hostels}
+          byTransfer={config.data.paymentMethod !== 'paystack'}
+        />
       )}
     </Page>
   );
 }
 
-function CheckoutForm({ rows, hostels }) {
+function CheckoutForm({ rows, hostels, byTransfer }) {
   const [values, setValues] = useState({
     name: '',
     phone: '',
@@ -180,17 +184,18 @@ function CheckoutForm({ rows, hostels }) {
         <fieldset className={`${styles.fieldset} ${styles.details}`}>
           <legend className={styles.legend}>Your details</legend>
           <label className={styles.label}>
-            Name on your bank account
+            {byTransfer ? 'Name on your bank account' : 'Full name'}
             {field(
               'name',
-              'Name on your bank account',
+              'Name',
               {
                 type: 'text',
-                placeholder: 'As your bank shows it',
+                placeholder: byTransfer ? 'As your bank shows it' : 'e.g. Ada Obi',
                 autoComplete: 'name',
                 maxLength: 60,
               },
-              'This must match the account you send the money from. If the names are different, we can’t confirm your order.',
+              byTransfer &&
+                'This must match the account you send the money from. If the names are different, we can’t confirm your order.',
             )}
           </label>
           <label className={styles.label}>
@@ -316,9 +321,17 @@ function CheckoutForm({ rows, hostels }) {
             className={buttons.primary}
             disabled={submitting}
           >
-            {submitting ? 'Placing your order…' : 'Continue to payment'}
+            {submitting
+              ? 'Placing your order…'
+              : byTransfer
+                ? 'Continue to payment'
+                : `Pay ${formatNaira(total)}`}
           </button>
-          <span className={styles.secured}>Next, we show you the account to transfer to.</span>
+          <span className={styles.secured}>
+            {byTransfer
+              ? 'Next, we show you the account to transfer to.'
+              : 'You pay on Paystack’s secure page, by card, transfer or USSD.'}
+          </span>
         </BottomBar>
       </div>
     </div>

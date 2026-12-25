@@ -1,8 +1,9 @@
 import { applyVerifiedPayment } from '../repos/orders.js';
 
 /**
- * Called ONLY from the signature-checked webhook. Asks Paystack's Verify
- * endpoint about the reference and records the payment only if Paystack says
+ * Called by the signature-checked webhook, and when a customer comes back from
+ * Paystack (in case the webhook is late). Neither is trusted: it asks Paystack's
+ * Verify endpoint about the reference and records the payment only if Paystack says
  * success, in NGN, for this reference. The exact amount is checked against the
  * order total inside the database transaction.
  */

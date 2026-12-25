@@ -230,14 +230,16 @@ export async function claimTransfer(pool, reference) {
  * The owner has seen the money in the bank account.
  * Returns { result: 'paid' | 'stock_gone' | 'not_allowed', reference }.
  */
-export async function confirmTransfer(pool, id) {
+export async function confirmTransfer(pool, id, { takesTransfers = true } = {}) {
   return withTransaction(pool, async (client) => {
     const { rows } = await client.query(
-      `SELECT id, reference, status FROM orders WHERE id = $1 FOR UPDATE`,
+      `SELECT id, reference, status, transfer_claimed_at FROM orders WHERE id = $1 FOR UPDATE`,
       [id],
     );
     const order = rows[0];
     if (!order || !canTransition(order.status, 'paid')) return { result: 'not_allowed' };
+    // Paystack confirms its own payments; only a reported transfer is confirmed by hand.
+    if (!takesTransfers && !order.transfer_claimed_at) return { result: 'not_allowed' };
     if (!(await sellStock(client, order))) return { result: 'stock_gone' };
     await client.query(`UPDATE orders SET status = 'paid', paid_at = now() WHERE id = $1`, [id]);
     return { result: 'paid', reference: order.reference };

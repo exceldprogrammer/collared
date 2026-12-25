@@ -27,7 +27,7 @@ export function EmailCheck() {
     <section className={styles.column}>
       <h2 className={styles.h2}>Order emails</h2>
       <p className={styles.muted} style={{ margin: 0 }}>
-        You get an email when a customer says they have paid.
+        You get an email for every order that needs you.
       </p>
       <button type="button" className={styles.iconButton} disabled={busy} onClick={send}>
         {busy ? 'Sending…' : 'Send a test email'}
