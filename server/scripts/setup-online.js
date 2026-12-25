@@ -4,8 +4,8 @@
 // Orders and customers are never copied.
 // Usage: npm run setup-online --workspace server
 //        npm run setup-online --workspace server -- black-shirt white-shirt
-//          (only these shirts: adds new ones, gives ones already online the photos
-//          they have here, and hides ones that are hidden here; price and stock
+//          (only these shirts: adds new ones, gives ones already online the name and
+//          photos they have here, and hides ones that are hidden here; price and stock
 //          online are not changed)
 //        npm run setup-online --workspace server -- --tables-only
 //          (after an update that changes the database: touches no shirts)
@@ -85,11 +85,11 @@ async function copyShirts(from, to, shirts, updatePhotos) {
         [s.slug, s.name, s.description, s.price_kobo, s.is_new, s.sold_out, s.created_at],
       );
       if (!rows[0]) {
-        // Already online: at most its photos change.
+        // Already online: at most its name and photos change.
         if (!updatePhotos || images.rows.length === 0) return;
         const online = await client.query(
-          'UPDATE products SET is_active = TRUE, updated_at = now() WHERE slug = $1 RETURNING id',
-          [s.slug],
+          'UPDATE products SET is_active = TRUE, name = $2, updated_at = now() WHERE slug = $1 RETURNING id',
+          [s.slug, s.name],
         );
         await client.query('DELETE FROM product_images WHERE product_id = $1', [online.rows[0].id]);
         await addPhotos(client, online.rows[0].id, images.rows);
@@ -109,7 +109,7 @@ async function copyShirts(from, to, shirts, updatePhotos) {
   }
   console.log(
     updatePhotos
-      ? `Added ${copied} new shirts, changed the photos of ${updated}, and hid ${hidden}.`
+      ? `Added ${copied} new shirts, updated ${updated}, and hid ${hidden}.`
       : `Copied ${copied} of ${shirts.length} shirts (the rest were already online).`,
   );
 }

@@ -13,7 +13,7 @@ export const COLOURS = Object.freeze([
   { key: 'green', label: 'Green', is: (n) => word('green').test(n) },
   { key: 'grey', label: 'Grey', is: (n) => word('gr[ea]y').test(n) },
   { key: 'black', label: 'Black', is: (n) => word('black').test(n) },
-  { key: 'wine', label: 'Wine', is: (n) => word('wine|burgundy|maroon').test(n) },
+  { key: 'wine', label: 'Burgundy', is: (n) => word('wine|burgundy|maroon').test(n) },
   { key: 'striped', label: 'Striped', is: (n) => STRIPED.test(n) },
 ]);
 
